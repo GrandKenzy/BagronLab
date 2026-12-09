@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; Native Windows filesystem helpers for the portable os library.
 ; Ayudas nativas de filesystem Windows para la librería os portátil.
 

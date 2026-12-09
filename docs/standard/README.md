@@ -22,7 +22,7 @@ Los módulos delegan la comunicación nativa en las librerías canónicas del
 laboratorio:
 
 - Windows usa `windows.lib`, con declaraciones Microsoft x64 de `kernel32.dll`.
-- Linux usa `gnulibrary.lib`, con funciones raw de syscalls x86_64.
+- Linux usa `linuxbl.lib`, con funciones raw de syscalls x86_64.
 
 ## Selección de plataforma
 
@@ -33,7 +33,7 @@ ABI nativa:
 #if OS, "windows"
 library "windows.lib" as Win
 #elif OS, "linux"
-library "gnulibrary.lib" as Gnu
+library "linuxbl.lib" as Gnu
 #end
 ```
 
@@ -71,7 +71,7 @@ sincronización solo genera metadatos locales; no publica ni crea releases.
 ## Responsabilidades
 
 Las librerías ofrecen interfaces cómodas como `os.File`, `io.print`, funciones
-de tiempo y utilidades de memoria. `windows` y `gnulibrary` siguen siendo la
+de tiempo y utilidades de memoria. `windows` y `linuxbl` siguen siendo la
 fuente de verdad de sus respectivas ABI; el nombre de grupo `standard` no es
 una libc ni un reemplazo de las librerías nativas.
 
@@ -90,10 +90,10 @@ la ruta del ejecutable en el índice cero. `io.arg_copy(index, buffer)` copia un
 argumento en un array `char[]`, limita la escritura a la capacidad declarada
 del array, escribe el NUL final y devuelve los bytes copiados. Los argumentos
 de usuario comienzan en el índice uno. En Windows usa la ABI nativa de Bagron;
-en Linux usa el puente de arranque de Bagron sobre `gnulibrary`, sin depender
+en Linux usa el puente de arranque de Bagron sobre `linuxbl`, sin depender
 de una CRT.
 
-`io/main.bg` selecciona `windows.lib` para Windows, `gnulibrary.lib` para Linux
+`io/main.bg` selecciona `windows.lib` para Windows, `linuxbl.lib` para Linux
 y `androidlib.lib` para Android con `#if OS`/`#elif OS`; la API de `io` no
 expone diferencias entre esos targets.
 
@@ -105,12 +105,12 @@ operaciones que modifican el sistema de archivos viven en
 y cierra recursos nativos; las funciones auxiliares crean, renombran y eliminan
 archivos o directorios.
 
-Los paquetes `windows.lib`, `gnulibrary.lib` y `androidlib.lib` son componentes
+Los paquetes `windows.lib`, `linuxbl.lib` y `androidlib.lib` son componentes
 individuales del grupo y se regeneran desde sus directorios de fuentes.
 
 ## Targets portables de `io` y `string`
 
-El codigo fuente de ambas bibliotecas selecciona `windows`, `gnulibrary` o `androidlib`
+El codigo fuente de ambas bibliotecas selecciona `windows`, `linuxbl` o `androidlib`
 en tiempo de compilacion mediante `#if OS`, pero el paquete `lib1` debe
 declarar `System "auto"` **fuera** de esos condicionales. De lo contrario,
 el generador conserva el target del sistema donde se empaqueto la biblioteca

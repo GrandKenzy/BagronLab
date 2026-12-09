@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; EN: Bagron process and scheduler helpers built on Kernel32.
 ;
 ; ES: Ayudas de procesos y planificación de Bagron construidas sobre Kernel32.
@@ -11,7 +13,7 @@ import {
     SwitchToThread
 } from kernel32
 
-extern bagron "process":
+extern "Bagron" "process":
     __bagron_argc() int32
     __bagron_arg_copy(index: int32, buffer *: char, capacity: int32) int32
 

@@ -1,0 +1,14 @@
+clause System "windows"
+clause Arch "amd"
+library windows as Win
+import { allocate, release, MEMORY_REGION } from Win
+
+@unsafe
+func main() int32:
+    ; EN : Must fail compilation because the descriptor is consumed twice.
+    ;
+    ; ES : Debe fallar la compilación porque el descriptor se consume dos veces.
+    region: MEMORY_REGION = allocate(4096)
+    release(region)
+    release(region)
+    return 0

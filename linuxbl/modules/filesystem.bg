@@ -94,7 +94,7 @@ public func file_info(
 
 @unsafe
 private func record_length(buffer: byte[], offset: usize) usize:
-    ; EN: Decodes one Linux directory record buffer.<len>.
+    ; EN: Decodes the two-byte little-endian directory record length.
     ;
     ; ES: Decodifica la longitud de un registro de directorio Linux.
     result: uint32 = linux_byte_value(buffer, offset)
@@ -108,8 +108,6 @@ public func directory_entry(
     path *: void,
     entry_index: usize,
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
     actual *: usize,
     kind *: uint32,
     byte_size *: int64,
@@ -121,7 +119,7 @@ public func directory_entry(
     ;
     ; ES: Recorre una entrada getdents Linux sin exponer su layout nativo.
     (actual) = 0
-    if name_size != 1 || name_length < 2:
+    if name.<size> != 1 || name.<len> < 2:
         return false
     resource: int64 = openat(AT_FDCWD, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0)
     if resource < 0:
@@ -138,7 +136,8 @@ public func directory_entry(
         buffer_length: usize = buffer_count.portable
         buffer_offset: usize = 0
         while buffer_offset + 19 <= buffer_length:
-            record_size: usize = record_length(buffer, buffer_offset)
+            ; NOTA: linux_dirent64 stores d_reclen at byte 16, before d_type.
+            record_size: usize = record_length(buffer, buffer_offset + 16)
             if record_size < 20 || buffer_offset + record_size > buffer_length:
                 close(resource)
                 return false
@@ -162,7 +161,7 @@ public func directory_entry(
             if current != entry_index:
                 current += 1
                 continue
-            if entry_name_length + 1 >= name_length:
+            if entry_name_length + 1 > name.<len>:
                 close(resource)
                 return false
             copy_index: usize = 0

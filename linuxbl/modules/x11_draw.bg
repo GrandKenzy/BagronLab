@@ -1,7 +1,9 @@
+clause System "linux"
+
 ; Native Xlib drawing primitives. All handles remain owned by the caller.
 clause Privacy "public"
 
-extern c ":libX11.so.6":
+extern "C" ":libX11.so.6":
     XCreateGC(display: usize, drawable: usize, mask: usize, values *: void) usize
     XFreeGC(display: usize, gc: usize) int32
     XSetForeground(display: usize, gc: usize, pixel: usize) int32

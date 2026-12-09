@@ -14,12 +14,12 @@ signature = ""
 [target]
 system = "all"
 arch = "amd"
-min_bagron = "1.1.4"
+min_bagron = "0.1.0"
 
 [suite]
 libraries = [
     "androidlib",
-    "gnulibrary",
+    "linuxbl",
     "hashlib",
     "io",
     "math",

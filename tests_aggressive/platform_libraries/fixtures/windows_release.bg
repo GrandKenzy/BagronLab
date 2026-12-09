@@ -1,0 +1,14 @@
+clause System "windows"
+clause Arch "amd"
+library windows as Win
+import { allocate, release, MEMORY_REGION } from Win
+
+@unsafe
+func main() int32:
+    ; EN : Checks that releasing a native allocation consumes its ownership.
+    ;
+    ; ES : Comprueba que liberar una asignación nativa consume su propiedad.
+    region: MEMORY_REGION = allocate(4096)
+    if not release(region):
+        return 1
+    return 0

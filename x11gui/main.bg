@@ -2,4 +2,4 @@
 clause System "linux"
 clause Arch "amd"
 clause Privacy "public"
-library gnulibrary as XNative
+library linuxbl as XNative

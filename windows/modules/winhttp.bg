@@ -1,7 +1,9 @@
+clause System "windows"
+
 clause Privacy "public"
 
 ; WinHTTP native ABI for HTTPS consumers; UTF conversion remains in kernel32.
-extern windows "winhttp":
+extern "system" "winhttp":
     ; HINTERNET es un handle opaco. Se representa como usize para poder
     ; comprobar el valor nulo sin desreferenciarlo desde Bagron.
     WinHttpOpen(

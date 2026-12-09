@@ -12,7 +12,7 @@ library windows as Platform
 #elif OS, "linux"
 clause System "linux"
 clause Arch "amd"
-library gnulibrary as Platform
+library linuxbl as Platform
 #elif OS, "android"
 clause System "android"
 clause Arch "aarch64-linux-android35"

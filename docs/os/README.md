@@ -1,7 +1,7 @@
 # os
 
 `os` ofrece una capa portátil de archivos y rutas sobre `windows` y
-`gnulibrary`. La API pública no expone flags, handles ni syscalls específicos
+`linuxbl`. La API pública no expone flags, handles ni syscalls específicos
 del target: esas formas permanecen como detalles privados de cada backend.
 
 ## Abrir archivos
@@ -34,7 +34,7 @@ Se requiere al menos una opción de acceso. `FileExclusive` exige
 En Linux, los archivos creados usan modo `0666` antes de aplicar `umask`.
 Windows usa rutas ANSI y permite compartir para lectura y escritura. Para
 control específico de cada plataforma, utiliza directamente `windows` o
-`gnulibrary`.
+`linuxbl`.
 
 ## I/O y errores
 

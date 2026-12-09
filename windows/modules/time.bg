@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; EN: Windows time helpers built on Kernel32 native clocks.
 ;
 ; ES: Ayudas de tiempo de Windows construidas sobre los relojes nativos de Kernel32.

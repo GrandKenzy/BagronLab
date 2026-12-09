@@ -13,7 +13,7 @@ remain outside it.
 
 - Build Bagron-owned target libraries without making libc or C wrappers the
   default foundation.
-- Keep Linux raw compatibility in `gnulibrary/` and native Windows ABI
+- Keep Linux raw compatibility in `linuxbl/` and native Windows ABI
   declarations in `windows/`.
 - Develop higher-level libraries such as `os/`, `io/`, `time/`, `mem/`,
   `mmap/`, and `string/` on top of those target layers.
@@ -23,10 +23,10 @@ remain outside it.
 
 | Directory | Responsibility |
 | --- | --- |
-| `gnulibrary/` | Linux x86_64 raw syscalls and shared Linux constants. It is not libc and does not expose C wrappers. |
+| `linuxbl/` | Linux x86_64 raw syscalls and shared Linux constants. It is not libc and does not expose C wrappers. |
 | `windows/` | Native Microsoft x64 ABI modules plus Windows GUI helpers: `kernel32`, `user32`, `gdi32`, `comctl32`, sockets, and more. |
 | `androidlib/` | Native Android ABI layer reserved for Android-specific runtime operations. |
-| `os/` | Cross-platform file and path operations built on `gnulibrary` and `windows`. |
+| `os/` | Cross-platform file and path operations built on `linuxbl` and `windows`. |
 | `io/` | Standard text and byte input/output helpers. |
 | `time/` | Standard time and clock helpers. |
 | `mem/` | Portable, checked byte-array and buffer operations. |
@@ -52,7 +52,7 @@ Do not use the compiler repository entry point `vnma` for laboratory
 projects. Build and validate a module with the installed `bagron` command.
 Keep every precompiled library in the root `build/` directory. Do not leave
 published output packages in source trees or nested build caches. Libraries now
-consume global libraries directly (library windows as Win, library gnulibrary as
+consume global libraries directly (library windows as Win, library linuxbl as
 Gnu) from the compiler canonical `libs/` directory, keeping library
 repositories clean without local nested `libs/` directories.
 
@@ -69,11 +69,10 @@ package declarations and cryptographic manifests under `discentra_central/`:
 - `discentra_central/manifest.toml`: Integrity metadata for the distribution archive.
 
 > [!NOTE]
-> All BagronLab libraries specify `min_bagron = "1.1.4"` by default, as the
-> language and library API is intended to remain stable from version 1.1.4
-> onwards. Author attribution defaults to `"Discentra Community"` with
-> contact undefined.
-
+> The migrated `linuxbl`, `windows` and `androidlib` sources use Bagron 0.1.x.
+> Other library sources still need separate migration before rebuilding the
+> complete standard suite. Author attribution remains "Discentra Community".
+
 ## Library packages
 
 `lib1` is the recommended package format for each BagronLab library component. It preserves
@@ -88,8 +87,8 @@ bagron library --v1 <library-source> -o <library>.lib \
 For example:
 
 ```text
-bagron library --v1 gnulibrary -o build/gnulibrary.lib \
-    --name gnulibrary --version <standard-version>
+bagron library --v1 linuxbl -o build/linuxbl.lib \
+    --name linuxbl --version <standard-version>
 ```
 
 Use `lib2` only when a compiled, target-specific package is explicitly needed.
@@ -109,7 +108,7 @@ updates local metadata and does not upload or publish a release.
 
 The Central package `standard` contains these independent components:
 
-- `androidlib`, `gnulibrary`, and `windows` - canonical native targets.
+- `androidlib`, `linuxbl`, and `windows` - canonical native targets.
 - `io`, `mem`, `mmap`, `os`, `string`, and `time` - cross-platform runtime helpers.
 - `hashlib`, `math`, and `x11gui` - portable or target-specific libraries.
 
@@ -121,27 +120,26 @@ each component remains a separate `.lib` file with its own import name.
 
 ## API documentation and VSIX support
 
-Every exposed function should have a concise sequential comment immediately
-before its declaration so the Bagron VSIX can show useful hover documentation.
-Use English first, Spanish second, and a comment-only separator between them:
-
-```bg
-; EN: Reads bytes from the caller-owned buffer.
-; ES: Lee bytes desde el buffer propiedad del llamador.
-;
-public func read_bytes(...) bool:
-    ...
-```
-
+Every exposed function documents its contract inside its body, immediately
+below the signature. Use English first, a comment-only separator, then Spanish:
+
+```bg
+public func read_bytes(...) bool:
+    ; EN : Reads bytes from the caller-owned buffer.
+    ;
+    ; ES : Lee bytes desde el buffer propiedad del llamador.
+    ...
+```
+
 Document the contract, ownership, units, error result, target limitations, and
 whether the function is unsafe. Keep library-specific API documentation under
 `docs/<library>/`; do not move it into the general Bagron documentation.
 
 ## Native boundaries
 
-`gnulibrary` and `windows` are the canonical target boundaries:
+`linuxbl` and `windows` are the canonical target boundaries:
 
-- `gnulibrary` communicates with Linux through raw x86_64 syscalls.
+- `linuxbl` communicates with Linux through raw x86_64 syscalls.
 - `windows` communicates with Windows through public native DLL ABIs.
 - Higher-level modules should consume those libraries instead of redeclaring
   ABI functions with local `extern` blocks.
@@ -154,7 +152,7 @@ belong in each library's `main.bg`; modules inherit the selected target.
 
 ## Documentation map
 
-- `docs/gnulibrary/` documents Linux compatibility APIs.
+- `docs/linuxbl/` documents Linux compatibility APIs.
 - `docs/windows/` documents the Windows native API.
 - `docs/string/` documents the consolidated string API and alphabet constants.
 - `docs/standard/` documents the Central group, shared version, and installation.
@@ -181,7 +179,7 @@ See `docs/mem/README.md` and `tests/mem/README.md` for contracts and tests.
 virtual-memory pages with checked byte/buffer access, read-only protection,
 read/write restoration, and explicit release.
 
-Linux uses `gnulibrary` (`mmap`/`munmap`/`mprotect`); Windows uses
+Linux uses `linuxbl` (`mmap`/`munmap`/`mprotect`); Windows uses
 `VirtualAlloc`/`VirtualFree`/`VirtualProtect` through `windows`.
 The native helpers live in the respective platform libraries, not in `mmap`.
 The Linux AMD64 runtime passed the regression suite, and the Windows x64
@@ -205,7 +203,7 @@ callback ABI still needs a runtime test.
 
 `x11gui/` implements an Xlib-based GUI backend on Linux AMD64 and corresponds
 to the Windows GUI helpers exported by `windows` on Windows x64. It uses
-`gnulibrary/modules/x11_{display,events,draw}.bg` for native ABI declarations;
+`linuxbl/modules/x11_{display,events,draw}.bg` for native ABI declarations;
 `x11gui` itself declares no external functions.
 The backend opens X11 windows, renders basic shapes and text, handles mouse
 clicks and WM_DELETE_WINDOW, and provides blocking or non-blocking event loops.
@@ -213,7 +211,7 @@ It was compiled and tested under Xvfb with Bagron 1.1.4 and the local PIC
 workaround. See `docs/x11gui/README.md` and `tests/x11gui/`.
 
 `guilib` remains reserved for the future platform-neutral facade. Native
-Wayland support is **not** implemented yet. `gnulibrary` and `x11gui` remain independent `.lib` components in the
+Wayland support is **not** implemented yet. `linuxbl` and `x11gui` remain independent `.lib` components in the
 `standard` Central group.
 
 ## x11gui keyboard support (source update)

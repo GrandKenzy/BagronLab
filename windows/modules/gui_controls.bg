@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; High-level built-in User32 child-control helpers.
 
 import {

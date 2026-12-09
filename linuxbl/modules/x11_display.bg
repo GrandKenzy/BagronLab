@@ -1,3 +1,5 @@
+clause System "linux"
+
 ; Native X11 display, window and window-manager protocol ABI (Linux x86_64).
 ; All symbols are resolved through libX11.so.6; no Xlib ABI in x11gui.
 clause Privacy "public"
@@ -22,7 +24,7 @@ X11_LOCK_MASK: const usize = 2
 X11_CONTROL_MASK: const usize = 4
 X11_MOD1_MASK: const usize = 8
 
-extern c ":libX11.so.6":
+extern "C" ":libX11.so.6":
     XOpenDisplay(display_name *: const char) usize
     XCloseDisplay(display: usize) int32
     XDefaultScreen(display: usize) int32

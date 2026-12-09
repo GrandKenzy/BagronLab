@@ -9,7 +9,7 @@ library windows as Win
 #elif OS, "linux"
 clause System "linux"
 clause Arch "amd"
-library gnulibrary as Gnu
+library linuxbl as Gnu
 #else
 clause System "auto"
 clause Arch "auto"

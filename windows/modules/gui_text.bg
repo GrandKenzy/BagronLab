@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; Windows UTF-8 to UTF-16 conversion with caller-owned destination storage.
 
 import { MultiByteToWideChar } from kernel32

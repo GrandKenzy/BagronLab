@@ -1,5 +1,7 @@
+clause System "android"
 
-extern c "c":
+
+extern "C" "c":
     _exit(status: int32) void
 
 

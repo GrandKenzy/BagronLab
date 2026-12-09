@@ -4,7 +4,7 @@ clause Privacy "public"
 #if OS, "linux"
 clause System "linux"
 clause Arch "amd"
-library gnulibrary as Platform
+library linuxbl as Platform
 #elif OS, "windows"
 clause System "windows"
 clause Arch "amd"

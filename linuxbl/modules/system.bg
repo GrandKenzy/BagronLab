@@ -1,3 +1,5 @@
+clause System "linux"
+
 clause Privacy "public"
 
 import {
@@ -13,10 +15,10 @@ import {
 import { openat } from files
 
 ; EN: Terminates the current process through the native Linux signal path.
-; The raw kill syscall is kept in gnulibrary; callers do not depend on libc.
+; The raw kill syscall is kept in linuxbl; callers do not depend on libc.
 ;
 ; ES: Termina el proceso actual mediante la ruta nativa de señales de Linux.
-; El syscall kill crudo permanece en gnulibrary; los consumidores no dependen de libc.
+; El syscall kill crudo permanece en linuxbl; los consumidores no dependen de libc.
 @unsafe
 public func trap() void:
     ; EN: Raises SIGABRT and falls back to exit_group if signal delivery returns.
@@ -242,7 +244,7 @@ public func write_chars(fd: int64, buf *: const char, size: usize) int64:
     #end
 
 ; Linux x86_64 virtual-memory helpers for the mmap library.
-; Keep kernel syscalls and pointer reinterpretation in gnulibrary.
+; Keep kernel syscalls and pointer reinterpretation in linuxbl.
 private mold VirtualMemoryBits:
     word: usize
     wide: uint64
@@ -287,23 +289,21 @@ public func vm_unmap(address: usize, size: usize) bool:
     count.word = size
     return munmap(addr.pointer, count.wide) == 0
 
-; EN: Maps an existing file read-only and returns its address and descriptor.
-; The caller supplies the file size obtained from the portable filesystem API.
-;
-; ES: Mapea un archivo existente en solo lectura y devuelve su dirección y descriptor.
-; El llamador proporciona el tamaño obtenido mediante la API portable de archivos.
 @unsafe
 public func vm_map_file(
     path: char[],
-    path_length: Len_t,
-    path_size: Size_t,
     byte_count: usize,
     address *: usize,
     resource *: usize
 ) bool:
+    ; EN: Maps an existing file read-only and returns its address and descriptor.
+    ; The caller supplies the file size obtained from the portable filesystem API.
+    ;
+    ; ES: Mapea un archivo existente en solo lectura y devuelve su dirección y descriptor.
+    ; El llamador proporciona el tamaño obtenido mediante la API portable de archivos.
     (address) = 0
     (resource) = 0
-    if path_size != 1 || path_length < 2 || byte_count == 0:
+    if path.<size> != 1 || path.<len> < 2 || byte_count == 0:
         return false
 
     descriptor: int64 = openat(

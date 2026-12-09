@@ -8,11 +8,11 @@ es `windows/modules/kernel32.bg`.
 `kernel32.bg` declara símbolos exportados por `kernel32.dll` mediante:
 
 ```bg
-extern windows "kernel32":
+extern "system" "kernel32":
 ```
 
 Esto usa directamente la ABI Microsoft x64 de Windows. No es una libc, no
-declara `extern c` y no implementa wrappers C. Los helpers de alto nivel de
+declara `extern "C"` y no implementa wrappers C. Los helpers de alto nivel de
 Bagron se implementan en `gui_window.bg`, `gui_events.bg`, `gui_controls.bg`,
 `gui_drawing.bg`, `gui_dialogs.bg` y `gui_text.bg` sobre estas declaraciones
 ABI.
@@ -121,3 +121,10 @@ reservada como futura API multiplataforma.
 El punto crítico pendiente es la entrada desde callbacks Win32 `WNDPROC`:
 no basta con declarar `RegisterClassExW`; hay que validar la convención
 Microsoft x64 y el lifetime de los callbacks Bagron en Windows.
+
+## Ownership de memoria
+
+`release(region)` consume el descriptor `MEMORY_REGION`: no puede reutilizarse
+ni liberarse dos veces, incluso si Windows informa un fallo. Para desconfirmar
+páginas conservando la reserva, la frontera raw `VirtualFree` mantiene su
+contrato de préstamo; usa `release` para liberar una asignación completa.

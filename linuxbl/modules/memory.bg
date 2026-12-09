@@ -1,0 +1,6 @@
+clause System "linux"
+
+; EN : Reuses the syscall implementation exported by the system module.
+;
+; ES : Reutiliza la implementación de syscalls exportada por el módulo system.
+import { vm_map_rw, vm_unmap } from system

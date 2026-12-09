@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; EN: Native Kernel32 ABI declarations for Bagron on Windows x64.
 ; This module declares Windows DLL symbols; it does not implement C wrappers.
 ;
@@ -119,7 +121,7 @@ public FILE_MAP_COPY: const uint32 = 1
 public FILE_MAP_WRITE: const uint32 = 2
 public FILE_MAP_READ: const uint32 = 4
 
-extern windows "kernel32":
+extern "system" "kernel32":
     ; EN: Returns the module handle for a loaded module, or the current executable for Null.
     ; ES: Devuelve el handle de modulo; Null identifica el ejecutable actual.
     GetModuleHandleW(module_name *: const uint16) usize

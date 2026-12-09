@@ -1,3 +1,5 @@
+clause System "android"
+
 ; Android virtual-memory primitives backed by Bionic.
 ; Keep pointer-width conversion local to this target library.
 
@@ -11,7 +13,7 @@ private PROT_WRITE: const int32 = 2
 private MAP_PRIVATE: const int32 = 2
 private MAP_ANONYMOUS: const int32 = 32
 
-extern c "c":
+extern "C" "c":
     mmap(address *: void, length: usize, prot: int32, map_flags: int32, fd: int32, offset: int64) int64
     munmap(address *: void, length: usize) int32
 
