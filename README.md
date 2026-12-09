@@ -29,14 +29,14 @@ remain outside it.
 | `os/` | Cross-platform file and path operations built on `gnulibrary` and `windows`. |
 | `io/` | Standard text and byte input/output helpers. |
 | `time/` | Standard time and clock helpers. |
-| `mem/` | Portable, checked byte-array and buffer operations (`mem 0.1.0` source). |
-| `mmap/` | Native anonymous virtual-memory mapping and page protection (`mmap 0.1.0`). |
+| `mem/` | Portable, checked byte-array and buffer operations. |
+| `mmap/` | Native anonymous virtual-memory mapping and page protection. |
 | `x11gui/` | Linux AMD64 X11 graphical backend (Xlib): windows, events, drawing and button hit-testing. |
 | `string/` | String and character-array helpers, including `alphabet`. |
 | `hashlib/` | Hashing algorithms implemented in Bagron. |
-| `math/` | Numerical algorithms: roots, trig, statistics, number theory, interpolation and geometry (`math 1.2.0`). |
+| `math/` | Numerical algorithms: roots, trig, statistics, number theory, interpolation and geometry. |
 | `types/` | Reusable type experiments and integer helpers. |
-| `standard/` | Historical compatibility project and dependency artifacts. |
+| `standard` | Semantic Central group that installs the independent standard `.lib` components together. |
 | `build/` | Precompiled, validated `lib1` packages ready for consumers. |
 | `docs/` | Documentation specific to laboratory libraries. |
 
@@ -58,13 +58,15 @@ repositories clean without local nested `libs/` directories.
 
 ## Central integration (`discentra_central/`)
 
-As a hosting monorepo for the standard library suite, `BagronLab` centralizes
-package declarations and cryptographic manifests under `discentra_central/`
-rather than using per-directory metadata files:
+As a hosting monorepo for the standard library group, `BagronLab` centralizes
+
+package declarations and cryptographic manifests under `discentra_central/`:
 
-- `discentra_central/packages.toml`: Declarative package metadata for all packages exposed in `build/`.
-- `discentra_central/manifest.toml`: Cryptographic integrity layer (SHA-256 hashes, artifact sizes, and author signatures).
-- `discentra_central/package.toml`: Repository descriptor for Central integration.
+- `discentra_central/package.toml`: The single Central identity, `standard`, its shared version, and component list.
+
+- `discentra_central/packages.toml`: One Central package entry for `standard`.
+
+- `discentra_central/manifest.toml`: Integrity metadata for the distribution archive.
 
 > [!NOTE]
 > All BagronLab libraries specify `min_bagron = "1.1.4"` by default, as the
@@ -74,7 +76,7 @@ rather than using per-directory metadata files:
 
 ## Library packages
 
-`lib1` is the recommended package format for BagronLab libraries. It preserves
+`lib1` is the recommended package format for each BagronLab library component. It preserves
 validated Bagron source, frontend metadata, symbols, and the information needed
 for consumers to inspect and revalidate the package:
 
@@ -87,26 +89,34 @@ For example:
 
 ```text
 bagron library --v1 gnulibrary -o build/gnulibrary.lib \
-    --name gnulibrary --version 1.1.3
+    --name gnulibrary --version <standard-version>
 ```
 
 Use `lib2` only when a compiled, target-specific package is explicitly needed.
 
-The validated packages currently exposed by this lab are:
+Build the complete group with one shared version:
 
-- `build/androidlib.lib`, `build/gnulibrary.lib`, and `build/windows.lib` -
-  canonical native targets.
-- `build/io.lib`, `build/mem.lib`, `build/os.lib`, and `build/time.lib` -
-  cross-platform runtime helpers.
-- `build/hashlib.lib`, `build/math.lib`, and `build/x11gui.lib` - portable
-  or target-specific Bagron libraries.
-- `build/string.lib` - precompiled string package whose API is exported from
-  `source/main.bg`.
+```text
+python scripts/build_standard.py
+bagron build --hostutils --dry-run
+bagron package install standard
+```
 
-`types` and the historical `standard` tree are not published until their
-completeness and targets are confirmed. `net/` and `Brixel/` remain explicitly
-omitted from this cleanup; `string/` is maintained as a single entry module
-while `gnulibrary/` and `windows/` own native operations.
+The `.bgsuite` archive is a Central transport envelope; installed components
+remain independent files such as `libs/string.lib` and `libs/windows.lib`.
+Central publishes only the semantic package `standard`. Synchronizing hostutils
+updates local metadata and does not upload or publish a release.
+
+The Central package `standard` contains these independent components:
+
+- `androidlib`, `gnulibrary`, and `windows` - canonical native targets.
+- `io`, `mem`, `mmap`, `os`, `string`, and `time` - cross-platform runtime helpers.
+- `hashlib`, `math`, and `x11gui` - portable or target-specific libraries.
+
+`standard` is a Central group name, not a compiler library or a source tree.
+Its distribution archive is only a transport envelope; after installation,
+each component remains a separate `.lib` file with its own import name.
+`types/`, `net/`, and `Brixel/` are not members of this group.
 
 
 ## API documentation and VSIX support
@@ -147,7 +157,7 @@ belong in each library's `main.bg`; modules inherit the selected target.
 - `docs/gnulibrary/` documents Linux compatibility APIs.
 - `docs/windows/` documents the Windows native API.
 - `docs/string/` documents the consolidated string API and alphabet constants.
-- `docs/standard/` documents the standard-library laboratory layout.
+- `docs/standard/` documents the Central group, shared version, and installation.
 
 When adding a library, create its documentation directory under `docs/` and
 keep the public API, target assumptions, ownership rules, and validation
@@ -160,9 +170,9 @@ utilities, including checked fill, zero, copy, overlap-safe moves,
 comparisons, search, reverse, and byte[]/buffer[] conversion. The original
 microbenchmark was moved to `mem/benchmarks/`.
 
-Use `python3 scripts/build_mem.py` to produce and verify `build/mem.lib`.
-The published binary and Central integrity manifests must be updated together
-when releasing: this source change does not itself publish a new binary.
+Use `python scripts/build_standard.py` to build every component with the shared
+version and create `build/standard.bgsuite`. Component helper scripts build one
+individual `.lib` using that same version; they do not update Central metadata.
 See `docs/mem/README.md` and `tests/mem/README.md` for contracts and tests.
 
 ## mmap library (0.1.0)
@@ -176,9 +186,7 @@ Linux uses `gnulibrary` (`mmap`/`munmap`/`mprotect`); Windows uses
 The native helpers live in the respective platform libraries, not in `mmap`.
 The Linux AMD64 runtime passed the regression suite, and the Windows x64
 package and regression executable now pass on the native host.
-Run `python3 scripts/build_mmap.py` to generate and verify the target-specific
-`build/mmap.lib`. The published package and its integrity digest are recorded
-in the Central manifests.
+The unified build writes `build/mmap.lib` with the other components.
 See `docs/mmap/README.md` and `tests/mmap/README.md`.
 
 ## Windows GUI helpers
@@ -205,9 +213,8 @@ It was compiled and tested under Xvfb with Bagron 1.1.4 and the local PIC
 workaround. See `docs/x11gui/README.md` and `tests/x11gui/`.
 
 `guilib` remains reserved for the future platform-neutral facade. Native
-Wayland support is **not** implemented yet. The validated packages are
-published as `build/gnulibrary.lib` and `build/x11gui.lib`; their hashes
-and versions are recorded in the Central manifests.
+Wayland support is **not** implemented yet. `gnulibrary` and `x11gui` remain independent `.lib` components in the
+`standard` Central group.
 
 ## x11gui keyboard support (source update)
 
@@ -222,14 +229,13 @@ Bagron 1.1.4 on Linux AMD64 under Xvfb, including two keyboard integration
 tests and the previous graphical regressions. Native Wayland and Unicode text
 input remain future work.
 
-## math 1.2.0
+## Math library
 The existing `math` library now includes checked integer arithmetic,
 deterministic uint64 primality, modular arithmetic, statistics, inverse
 trigonometry, geometry, hyperbolic functions, IEEE-754 classification and
 domain-checked wrappers for legacy functions. The existing API was
 preserved; `usqrt` now handles the maximum uint64 boundary safely.
 
-Build with `python3 scripts/build_math.py`, and run the Bagron tests in
-`tests/math/`. See `docs/math/README.md` for API details, limitations and
-compatibility. The validated `build/math.lib` package and its Central
-integrity metadata are up to date.
+Build with `python scripts/build_math.py`, or build the complete group with
+`python scripts/build_standard.py`. Run the Bagron tests in `tests/math/`.
+See `docs/math/README.md` for API details, limitations and compatibility.

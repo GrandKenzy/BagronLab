@@ -1,9 +1,9 @@
 # standard
 
-`standard` conserva la API de alto nivel y compatibilidad histórica de Bagron,
-pero sus componentes se organizan ahora como librerías independientes. Cada
-librería tiene su propio `main.bg`; los módulos internos solo se mantienen
-cuando la separación aporta una responsabilidad real:
+`standard` es el nombre semántico del grupo de distribución de BagronLab en
+Central. No es una librería del lenguaje ni una carpeta de fuentes: cada
+componente conserva su directorio, `main.bg`, nombre de importación y archivo
+`.lib` independiente:
 
 ```text
 BagronLab/
@@ -38,16 +38,42 @@ library "gnulibrary.lib" as Gnu
 ```
 
 Los módulos consumen esos namespaces. No deben añadir `extern` por módulo para
-repetir declaraciones de `kernel32`, libc o syscalls. La carpeta `standard/`
-conserva el agregador y los artefactos históricos; las seis carpetas en la raíz
-de `BagronLab` son las unidades nuevas de librería.
+repetir declaraciones de `kernel32`, libc o syscalls. Las carpetas de
+componentes en la raíz de `BagronLab` son las unidades de fuente; no hay un
+agregador `standard/` ni versiones públicas independientes por componente.
+
+## Distribución e instalación
+
+`discentra_central/package.toml` define la identidad Central `standard`, la
+versión común y la lista cerrada de componentes. Esa versión se escribe en
+cada `.lib` durante la compilación. Central expone una sola entrada `standard`;
+el artefacto `standard.bgsuite` es únicamente el transporte que contiene los
+`.lib` separados.
+
+```text
+python scripts/build_standard.py
+bagron build --hostutils --dry-run
+bagron package install standard
+```
+
+El constructor valida todos los componentes antes de actualizar `build/`.
+`package install standard` instala cada archivo por separado en
+`BAGRON_ROOT/libs/`, por ejemplo `string.lib` y `windows.lib`; no los fusiona.
+Usa `bagron package update standard` para actualizar el grupo y
+`bagron package uninstall standard` para quitarlo completo. Los componentes
+gestionados por el grupo se actualizan o desinstalan como grupo.
+
+Para cambiar la versión, edita una sola vez `version` en
+`discentra_central/package.toml` y reconstruye todos los componentes. Hostutils
+rechaza sincronizar un artefacto cambiado bajo la misma versión. La
+sincronización solo genera metadatos locales; no publica ni crea releases.
 
 ## Responsabilidades
 
 Las librerías ofrecen interfaces cómodas como `os.File`, `io.print`, funciones
 de tiempo y utilidades de memoria. `windows` y `gnulibrary` siguen siendo la
-fuente de verdad de sus respectivas ABI; `standard` no es una libc ni un
-reemplazo de las librerías nativas.
+fuente de verdad de sus respectivas ABI; el nombre de grupo `standard` no es
+una libc ni un reemplazo de las librerías nativas.
 
 En `io`, `print` y `println` conservan sus firmas actuales. Las demás funciones
 de salida reciben directamente un parámetro obligatorio `nl: bool`: al pasar
@@ -79,11 +105,10 @@ operaciones que modifican el sistema de archivos viven en
 y cierra recursos nativos; las funciones auxiliares crean, renombran y eliminan
 archivos o directorios.
 
-Los paquetes `windows.lib`, `gnulibrary.lib` y `androidlib.lib` se mantienen como dependencias
-de `standard/libs/` y se regeneran desde `BagronLab/windows` y
-`BagronLab/gnulibrary` cuando cambian sus fuentes.
+Los paquetes `windows.lib`, `gnulibrary.lib` y `androidlib.lib` son componentes
+individuales del grupo y se regeneran desde sus directorios de fuentes.
 
-## Empaquetado portable de `io` y `string` (lib1)
+## Targets portables de `io` y `string`
 
 El codigo fuente de ambas bibliotecas selecciona `windows`, `gnulibrary` o `androidlib`
 en tiempo de compilacion mediante `#if OS`, pero el paquete `lib1` debe
@@ -96,20 +121,16 @@ el codigo fuente tenga un backend Linux.
 ABI del consumidor. Android requiere un triple explícito, como
 `aarch64-linux-android35`, al publicar o compilar el backend nativo.
 
-Para regenerar los artefactos despues de un cambio de fuentes, empaquetar
-`string` primero y actualizar su copia instalada antes de empaquetar `io`,
-porque `io` depende de `string`:
+El constructor grupal respeta el orden de dependencias, valida todos los
+componentes y les asigna la misma versión. No empaquetes `io` y `string` con
+versiones distintas:
 
 ```sh
-bagron library --v1 string -o build/string.lib --name string --version 1.1.7
-bagron install --library --v1 string --name string --version 1.1.7
-bagron library --v1 io -o build/io.lib --name io --version 1.1.11
+python scripts/build_standard.py
 bagron verify build/string.lib
 bagron verify build/io.lib
-bagron inspect build/io.lib
 ```
 
-Los manifiestos de ambos paquetes deben declarar `targets.System = "auto"`.
-Reemplazar tambien los binarios publicados e instalar los paquetes regenerados
-antes de probarlos: editar solamente `main.bg` no cambia un `io.lib` anterior
-que tenga `System = "windows"` en el manifiesto.
+Los manifiestos de ambos componentes deben declarar `targets.System = "auto"`.
+La instalación de la suite actualiza los `.lib` independientes desde el mismo
+artefacto validado.

@@ -1,0 +1,55 @@
+; Linux virtual-memory primitives backed by direct syscalls (x86_64).
+
+private PROT_READ: const int32 = 1
+private PROT_WRITE: const int32 = 2
+private MAP_PRIVATE: const int32 = 2
+private MAP_ANONYMOUS: const int32 = 32
+
+@assembler
+private func _sys_mmap(addr: usize, length: usize, prot: int32, flags: int32, fd: int32, offset: int64) int64:
+    ; EN: Invokes Linux sys_mmap (syscall 9). Moves 4th arg from %rcx to %r10.
+    ;
+    ; ES: Invoca sys_mmap de Linux (syscall 9). Mueve el 4o argumento de %rcx a %r10.
+    #assembler "att"
+        movq %rcx, %r10
+        movq $9, %rax
+        syscall
+    #end
+
+@assembler
+private func _sys_munmap(addr: usize, length: usize) int32:
+    ; EN: Invokes Linux sys_munmap (syscall 11).
+    ;
+    ; ES: Invoca sys_munmap de Linux (syscall 11).
+    #assembler "att"
+        movq $11, %rax
+        syscall
+    #end
+
+public func vm_map_rw(size: usize) usize:
+    ; EN : Maps anonymous read/write pages and returns their address, or zero.
+    ; The caller owns the mapping and must release it with vm_unmap.
+    ;
+    ; ES : Mapea paginas anonimas de lectura/escritura y retorna su direccion,
+    ; o cero. El llamador es propietario y debe liberarla con vm_unmap.
+    if size == 0:
+        return 0
+    result: int64 = _sys_mmap(
+        0,
+        size,
+        PROT_READ | PROT_WRITE,
+        MAP_PRIVATE | MAP_ANONYMOUS,
+        -1,
+        0
+    )
+    if result < 0:
+        return 0
+    return result as usize
+
+public func vm_unmap(address: usize, size: usize) bool:
+    ; EN : Releases an anonymous mapping previously returned by vm_map_rw.
+    ;
+    ; ES : Libera un mapeo anonimo retornado previamente por vm_map_rw.
+    if address == 0 || size == 0:
+        return false
+    return _sys_munmap(address, size) == 0

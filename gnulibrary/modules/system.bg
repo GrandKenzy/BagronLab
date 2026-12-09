@@ -54,7 +54,6 @@ func getpid() int64:
         movq $39, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func getpid32() uint32:
@@ -64,7 +63,6 @@ func getpid32() uint32:
         movq $39, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func kill(pid: uint32, signal: uint32) int64:
@@ -74,7 +72,6 @@ func kill(pid: uint32, signal: uint32) int64:
         movq $62, %rax
         syscall
     #end
-    return asm
 
 @assembler
 public func read(fd: int64, buf *: void, size: usize) int64:
@@ -84,7 +81,6 @@ public func read(fd: int64, buf *: void, size: usize) int64:
         movq $0, %rax
         syscall
     #end
-    return asm
 
 @assembler
 public func write(fd: int64, buf *: void, size: usize) int64:
@@ -94,7 +90,6 @@ public func write(fd: int64, buf *: void, size: usize) int64:
         movq $1, %rax
         syscall
     #end
-    return asm
 
 @assembler
 public func close(fd: int64) int64:
@@ -104,7 +99,6 @@ public func close(fd: int64) int64:
         movq $3, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func getppid() int64:
@@ -114,7 +108,6 @@ func getppid() int64:
         movq $110, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func getuid() int64:
@@ -124,7 +117,6 @@ func getuid() int64:
         movq $102, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func geteuid() int64:
@@ -134,7 +126,6 @@ func geteuid() int64:
         movq $107, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func getgid() int64:
@@ -144,7 +135,6 @@ func getgid() int64:
         movq $104, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func getegid() int64:
@@ -154,7 +144,6 @@ func getegid() int64:
         movq $108, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func sched_yield() int64:
@@ -164,12 +153,12 @@ func sched_yield() int64:
         movq $24, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func mmap(addr *: void, length: uint64, prot: uint32, map_flags: uint32, fd: int64, offset: uint64) int64:
     ; EN: Maps anonymous or file-backed memory and returns the raw kernel result.
     ; The raw int64 preserves negative errno values and pointer bits.
+    ;
     ; ES: Mapea memoria anónima o respaldada por archivo y retorna el resultado crudo.
     ; El int64 conserva los errno negativos y los bits del puntero.
     #assembler "att"
@@ -177,7 +166,6 @@ func mmap(addr *: void, length: uint64, prot: uint32, map_flags: uint32, fd: int
         movq $9, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func munmap(addr *: void, length: uint64) int64:
@@ -187,7 +175,6 @@ func munmap(addr *: void, length: uint64) int64:
         movq $11, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func clock_gettime(clock_id: int32, timespec *: void) int64:
@@ -197,7 +184,6 @@ func clock_gettime(clock_id: int32, timespec *: void) int64:
         movq $228, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func nanosleep(request *: void, remainder *: void) int64:
@@ -207,7 +193,6 @@ func nanosleep(request *: void, remainder *: void) int64:
         movq $35, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func getrandom(buffer *: void, size: uint64, random_flags: uint32) int64:
@@ -218,7 +203,6 @@ func getrandom(buffer *: void, size: uint64, random_flags: uint32) int64:
         movq $318, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func nanosleep_ms(milliseconds: uint32) int64:
@@ -241,7 +225,6 @@ func nanosleep_ms(milliseconds: uint32) int64:
         syscall
         addq $24, %rsp
     #end
-    return asm
 
 ; Typed char-buffer syscalls; no libc dependency.
 @assembler
@@ -250,7 +233,6 @@ public func read_chars(fd: int64, buf *: char, size: usize) int64:
         movq $0, %rax
         syscall
     #end
-    return asm
 
 @assembler
 public func write_chars(fd: int64, buf *: const char, size: usize) int64:
@@ -258,7 +240,6 @@ public func write_chars(fd: int64, buf *: const char, size: usize) int64:
         movq $1, %rax
         syscall
     #end
-    return asm
 
 ; Linux x86_64 virtual-memory helpers for the mmap library.
 ; Keep kernel syscalls and pointer reinterpretation in gnulibrary.
@@ -278,7 +259,6 @@ func mprotect(addr *: void, length: uint64, prot: uint32) int64:
         movq $10, %rax
         syscall
     #end
-    return asm
 
 ; EN: Allocates anonymous private read/write pages, returning 0 on failure.
 ; ES: Reserva paginas anonimas privadas de lectura/escritura; 0 si falla.

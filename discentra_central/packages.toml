@@ -61,7 +61,7 @@ version = "0.1.0"
 kind = "librería"
 format = "lib1"
 file = "mem.lib"
-description = "Checked byte-array and buffer operations"
+description = "Checked buffer operations and platform allocation APIs"
 license = "MIT"
 
 # Paquete: mmap
@@ -91,7 +91,7 @@ version = "0.1.0"
 kind = "librería"
 format = "lib1"
 file = "string.lib"
-description = "String manipulation utilities"
+description = "ASCII and UTF-8 operations, including an owned dynamic String"
 license = "MIT"
 
 # Paquete: time
