@@ -1,3 +1,5 @@
+clause System "linux"
+
 clause Privacy "public"
 
 ; EN: Native Linux time helpers built on POSIX clocks and assembly syscalls.

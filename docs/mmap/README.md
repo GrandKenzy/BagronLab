@@ -6,7 +6,7 @@ buffers que ya existen; `mmap` reserva, protege, mapea y libera páginas nativas
 
 La versión `0.1.0` cubre **Linux x86_64** y **Windows x64**. El paquete
 `build/mmap.lib` se genera para el target del compilador que lo construye y
-no usa `malloc` ni declara `extern` propias: consume `gnulibrary` en Linux
+no usa `malloc` ni declara `extern` propias: consume `linuxbl` en Linux
 y `windows` en Windows.
 
 ## API pública
@@ -78,7 +78,7 @@ func main() int32:
 
 ## ABI nativas
 
-- **Linux**: `gnulibrary` implementa `vm_map_rw`, `vm_unmap` y
+- **Linux**: `linuxbl` implementa `vm_map_rw`, `vm_unmap` y
   `vm_protect` mediante las syscalls `mmap`, `munmap` y `mprotect`.
   `MAP_PRIVATE | MAP_ANONYMOUS` y `PROT_READ | PROT_WRITE` se utilizan
   inicialmente; el descriptor de archivo es `-1`.

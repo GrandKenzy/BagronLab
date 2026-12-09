@@ -1,8 +1,10 @@
+clause System "linux"
+
 clause Privacy "public"
 
 ; Native libcurl and libc boundaries for Linux HTTPS users.
 ; The library is loaded from libcurl.so.4; TLS verification is not disabled.
-extern c ":libcurl.so.4":
+extern "C" ":libcurl.so.4":
     ; curl_easy_setopt es variadica en C; la firma fija conserva el ABI del
     ; tercer argumento, que aquí siempre es un puntero.
     curl_easy_init() usize
@@ -19,7 +21,7 @@ extern c ":libcurl.so.4":
     ) int32
     curl_easy_cleanup(handle: usize) void
 
-extern c "c":
+extern "C" "c":
     fopen(file_name *: const char, mode *: const char) usize
     fclose(file: usize) int32
 

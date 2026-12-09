@@ -6,7 +6,7 @@ clause System "windows"
 library windows as Platform
 #elif OS, "linux"
 clause System "linux"
-library gnulibrary as Platform
+library linuxbl as Platform
 #else
 clause System "auto"
 #end

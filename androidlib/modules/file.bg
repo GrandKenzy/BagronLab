@@ -1,4 +1,6 @@
-extern c "c":
+clause System "android"
+
+extern "C" "c":
     read(fd: int32, data *: void, count: usize) int64
     write(fd: int32, data *: void, count: usize) int64
 

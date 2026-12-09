@@ -8,6 +8,7 @@ import { close, read, write } from system
 ; Native Linux filesystem helpers for the portable os library.
 ; Ayudas nativas de filesystem Linux para la librería os portátil.
 
+
 @align(8)
 private struct NativeStat:
     device: uint64
@@ -51,7 +52,7 @@ private mold LinuxChar:
     portable: char
 
 @unsafe
-private func linux_byte_value(buffer: byte[], length: Len_t, size: Size_t, offset: usize) uint32:
+private func linux_byte_value(buffer: byte[], offset: usize) uint32:
     ; EN: Converts one native directory byte to a portable integer.
     ;
     ; ES: Convierte un byte nativo del directorio a un entero portátil.
@@ -92,8 +93,8 @@ public func file_info(
     return true
 
 @unsafe
-private func record_length(buffer: byte[], length: Len_t, size: Size_t, offset: usize) usize:
-    ; EN: Decodes one Linux directory record length.
+private func record_length(buffer: byte[], offset: usize) usize:
+    ; EN: Decodes the two-byte little-endian directory record length.
     ;
     ; ES: Decodifica la longitud de un registro de directorio Linux.
     result: uint32 = linux_byte_value(buffer, offset)
@@ -107,8 +108,6 @@ public func directory_entry(
     path *: void,
     entry_index: usize,
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
     actual *: usize,
     kind *: uint32,
     byte_size *: int64,
@@ -120,7 +119,7 @@ public func directory_entry(
     ;
     ; ES: Recorre una entrada getdents Linux sin exponer su layout nativo.
     (actual) = 0
-    if name_size != 1 || name_length < 2:
+    if name.<size> != 1 || name.<len> < 2:
         return false
     resource: int64 = openat(AT_FDCWD, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0)
     if resource < 0:
@@ -137,7 +136,8 @@ public func directory_entry(
         buffer_length: usize = buffer_count.portable
         buffer_offset: usize = 0
         while buffer_offset + 19 <= buffer_length:
-            record_size: usize = record_length(buffer, buffer_offset)
+            ; NOTA: linux_dirent64 stores d_reclen at byte 16, before d_type.
+            record_size: usize = record_length(buffer, buffer_offset + 16)
             if record_size < 20 || buffer_offset + record_size > buffer_length:
                 close(resource)
                 return false
@@ -161,7 +161,7 @@ public func directory_entry(
             if current != entry_index:
                 current += 1
                 continue
-            if entry_name_length + 1 >= name_length:
+            if entry_name_length + 1 > name.<len>:
                 close(resource)
                 return false
             copy_index: usize = 0
@@ -193,15 +193,15 @@ public func directory_entry(
 
     return false
 @unsafe
-public func create_directories(path: char[], length: Len_t, size: Size_t) int32:
+public func create_directories(path: char[]) int32:
     ; EN: Creates missing Linux directory components with native mkdirat calls.
     ;
     ; ES: Crea componentes Linux faltantes mediante llamadas nativas mkdirat.
-    if size != 1 || length < 2:
+    if path.<size> != 1 || path.<len> < 2:
         return 1
     buffer: char[4096]
     index: usize = 0
-    while index < length && path[index] != 0:
+    while index < path.<len> && path[index] != 0:
         if index >= 4095:
             return 1
         buffer[index] = path[index]
@@ -230,11 +230,11 @@ public func create_directories(path: char[], length: Len_t, size: Size_t) int32:
     return 0
 
 @unsafe
-public func copy_file(source: char[], source_length: Len_t, source_size: Size_t, target: char[], target_length: Len_t, target_size: Size_t, replace: bool) int32:
+public func copy_file(source: char[], target: char[], replace: bool) int32:
     ; EN: Copies a Linux file with bounded native buffers.
     ;
     ; ES: Copia un archivo Linux con buffers nativos acotados.
-    if source_size != 1 || target_size != 1 || source_length < 2 || target_length < 2:
+    if source.<size> != 1 || target.<size> != 1 || source.<len> < 2 || target.<len> < 2:
         return 1
     source_flags: uint32 = O_RDONLY
     target_flags: uint32 = O_WRONLY | O_CREAT | O_TRUNC
@@ -281,11 +281,11 @@ public func copy_file(source: char[], source_length: Len_t, source_size: Size_t,
     return 0
 
 @unsafe
-public func replace_file(source: char[], source_length: Len_t, source_size: Size_t, target: char[], target_length: Len_t, target_size: Size_t) int32:
+public func replace_file(source: char[], target: char[]) int32:
     ; EN: Atomically replaces a Linux path through renameat2.
     ;
     ; ES: Reemplaza atómicamente una ruta Linux mediante renameat2.
-    if source_size != 1 || target_size != 1 || source_length < 2 || target_length < 2:
+    if source.<size> != 1 || target.<size> != 1 || source.<len> < 2 || target.<len> < 2:
         return 1
     if renameat2(AT_FDCWD, $source[0], AT_FDCWD, $target[0], 0) == 0:
         return 0

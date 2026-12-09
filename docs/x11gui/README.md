@@ -5,20 +5,20 @@ de los helpers GUI de `windows`, su equivalente Windows. El nombre `guilib` cont
 reservado para una futura fachada multiplataforma.
 
 Estado: **paquete validado en Linux x86_64**. Se han compilado y ejecutado
-las pruebas de dibujo, botones y cierre en Xvfb. `gnulibrary.lib` y
+las pruebas de dibujo, botones y cierre en Xvfb. `linuxbl.lib` y
 `x11gui.lib` están disponibles en `build/`.
 
 ## Arquitectura
 
 ```text
 BagronLab/
-├── gnulibrary/
+├── linuxbl/
 │   └── modules/
 │       ├── x11_display.bg  # XOpenDisplay, ventanas y WM_DELETE_WINDOW
 │       ├── x11_events.bg   # XPending, XNextEvent, XEvent y eventos
 │       └── x11_draw.bg     # GC, líneas, rectángulos y texto
 └── x11gui/
-    ├── main.bg             # library gnulibrary as XNative
+    ├── main.bg             # library linuxbl as XNative
     └── modules/
         ├── window.bg       # Window: display, ventana, GC y cierre
         ├── events.bg       # Tipo de evento y solicitudes de repintado
@@ -28,7 +28,7 @@ BagronLab/
 ```
 
 **Ningún archivo de `x11gui` declara `extern c`.** Toda la frontera
-externa vive en `gnulibrary`, que enlaza con `libX11.so.6`.
+externa vive en `linuxbl`, que enlaza con `libX11.so.6`.
 
 Xlib pertenece al ecosistema **X.Org**, no es una API propia de GNU ni una
 syscall Linux. Requiere un servidor X11 accesible a través de `DISPLAY`.
@@ -77,13 +77,13 @@ la ventana. El bucle usa `wait()` para no sondear continuamente.
 
 Requisitos: Linux AMD64, Bagron 1.1.4 o posterior,
 `libX11.so.6`, un servidor X11/XWayland, y una versión de
-`gnulibrary.lib` **regenerada desde los fuentes nuevos**:
+`linuxbl.lib` **regenerada desde los fuentes nuevos**:
 
 ```sh
-bagron library --v1 gnulibrary -o build/gnulibrary.lib --name gnulibrary --version 1.1.10
-bagron verify build/gnulibrary.lib
+bagron library --v1 linuxbl -o build/linuxbl.lib --name linuxbl --version 1.1.10
+bagron verify build/linuxbl.lib
 
-# Instalar primero gnulibrary.lib actualizado en la instalación de Bagron.
+# Instalar primero linuxbl.lib actualizado en la instalación de Bagron.
 python3 scripts/build_x11gui.py
 bagron verify build/x11gui.lib
 
@@ -92,7 +92,7 @@ bagron tests/x11gui/smoke.bg -o build/x11gui-check
 xvfb-run -a ./build/x11gui-check
 ```
 
-La versión `1.1.10` de `gnulibrary` es la que corresponde al paquete validado
+La versión `1.1.10` de `linuxbl` es la que corresponde al paquete validado
 en `build/`. Instala primero esa biblioteca y después `x11gui.lib` para probar
 un consumidor externo.
 
@@ -128,7 +128,7 @@ compilador.
 ## Teclado: versión 0.1.1 (fuentes)
 
 `X11PollInput` y `X11WaitInput` son nuevas operaciones de
-`gnulibrary/modules/x11_events.bg`. Mantienen las operaciones anteriores
+`linuxbl/modules/x11_events.bg`. Mantienen las operaciones anteriores
 `X11PollEvent` y `X11WaitEvent` para compatibilidad. El backend selecciona
 ambas máscaras `KeyPressMask` y `KeyReleaseMask` al abrir la ventana.
 

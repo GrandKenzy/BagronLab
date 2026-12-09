@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; Native Windows filesystem helpers for the portable os library.
 ; Ayudas nativas de filesystem Windows para la librería os portátil.
 
@@ -57,16 +59,6 @@ private mold WindowsSigned64:
     native: uint64
     portable: int64
 
-@unsafe
-@consume
-private func close_search(search: HANDLE) int32:
-    ; EN : Consumes and closes a native directory-search handle.
-    ; The wrapper gives the ownership analyzer an explicit close contract.
-    ;
-    ; ES : Consume y cierra un handle nativo de búsqueda de directorio.
-    ; El wrapper entrega al analizador un contrato explícito de cierre.
-    return FindClose(search)
-
 private func filetime_seconds(low: uint32, high: uint32) int64:
     ; EN: Converts a FILETIME pair into Unix seconds.
     ;
@@ -83,8 +75,6 @@ private func filetime_seconds(low: uint32, high: uint32) int64:
 @unsafe
 public func file_info(
     path: char[],
-    path_length: Len_t,
-    path_size: Size_t,
     kind *: uint32,
     byte_size *: int64,
     access_seconds *: int64,
@@ -96,7 +86,7 @@ public func file_info(
     ;
     ; ES: Lee metadatos nativos de Windows en salidas escalares.
     data: NativeFileAttributeData
-    if path_size != 1 || path_length < 2:
+    if path.<size> != 1 || path.<len> < 2:
         return false
     if GetFileAttributesExA($path[0], WindowsFileInfoLevel, $data) == 0:
         return false
@@ -120,12 +110,8 @@ public func file_info(
 @unsafe
 public func directory_entry(
     path: char[],
-    path_length: Len_t,
-    path_size: Size_t,
     entry_index: usize,
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
     actual *: usize,
     kind *: uint32,
     byte_size *: int64,
@@ -137,14 +123,14 @@ public func directory_entry(
     ;
     ; ES: Recorre una entrada Windows sin exponer FindData.
     (actual) = 0
-    if path_size != 1 || name_size != 1 || path_length < 2 || name_length < 2:
+    if path.<size> != 1 || name.<size> != 1 || path.<len> < 2 || name.<len> < 2:
         return false
     pattern: char[4096]
     zero: char = "\0"
     slash: char = "/"
     backslash: char = "\\"
     path_index: usize = 0
-    while path_index < path_length && path[path_index] != zero && path_index < 4094:
+    while path_index < path.<len> && path[path_index] != zero && path_index < 4094:
         pattern[path_index] = path[path_index]
         path_index += 1
     if path_index == 0 || path_index >= 4094:
@@ -159,7 +145,7 @@ public func directory_entry(
     SetLastError(0)
     search: HANDLE = FindFirstFileA($pattern[0], $data)
     if GetLastError() == ERROR_FILE_NOT_FOUND || GetLastError() == ERROR_PATH_NOT_FOUND:
-        close_search(search)
+        FindClose(search)
         return false
     current: usize = 0
     dot: char = "."
@@ -172,8 +158,8 @@ public func directory_entry(
             if current == entry_index:
                 index: usize = 0
                 while data.file_name[index] != zero:
-                    if index + 1 >= name_length:
-                        close_search(search)
+                    if index + 1 >= name.<len>:
+                        FindClose(search)
                         return false
                     name[index] = data.file_name[index]
                     index += 1
@@ -193,35 +179,35 @@ public func directory_entry(
                 (access_seconds) = filetime_seconds(data.access_time_low, data.access_time_high)
                 (modify_seconds) = filetime_seconds(data.write_time_low, data.write_time_high)
                 (creation_seconds) = filetime_seconds(data.creation_time_low, data.creation_time_high)
-                close_search(search)
+                FindClose(search)
                 return true
             current += 1
         if FindNextFileA(search, $data) == 0:
             break
-    close_search(search)
+    FindClose(search)
     return false
 
 @unsafe
-public func replace_file(source: char[], source_length: Len_t, source_size: Size_t, target: char[], target_length: Len_t, target_size: Size_t) int32:
+public func replace_file(source: char[], target: char[]) int32:
     ; EN: Replaces a path with Windows replace-and-write-through semantics.
     ;
     ; ES: Reemplaza una ruta con semántica Windows de reemplazo y escritura completa.
-    if source_size != 1 || target_size != 1 || source_length < 2 || target_length < 2:
+    if source.<size> != 1 || target.<size> != 1 || source.<len> < 2 || target.<len> < 2:
         return 1
     if MoveFileExA($source[0], $target[0], MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0:
         return 0
     return 1
 
 @unsafe
-public func create_directories(path: char[], length: Len_t, size: Size_t) int32:
+public func create_directories(path: char[]) int32:
     ; EN: Creates missing Windows directory components from a managed path.
     ;
     ; ES: Crea los componentes de directorio Windows faltantes desde una ruta administrada.
-    if size != 1 || length < 2:
+    if path.<size> != 1 || path.<len> < 2:
         return 1
     buffer: char[4096]
     index: usize = 0
-    while index < length && path[index] != 0:
+    while index < path.<len> && path[index] != 0:
         if index >= 4095:
             return 1
         buffer[index] = path[index]
@@ -255,11 +241,11 @@ public func create_directories(path: char[], length: Len_t, size: Size_t) int32:
     return 1
 
 @unsafe
-public func copy_file(source: char[], source_length: Len_t, source_size: Size_t, target: char[], target_length: Len_t, target_size: Size_t, replace: bool) int32:
+public func copy_file(source: char[], target: char[], replace: bool) int32:
     ; EN: Copies one ANSI file using Kernel32's native copy operation.
     ;
     ; ES: Copia un archivo ANSI mediante la operación nativa de Kernel32.
-    if source_size != 1 || target_size != 1 || source_length < 2 || target_length < 2:
+    if source.<size> != 1 || target.<size> != 1 || source.<len> < 2 || target.<len> < 2:
         return 1
     fail_if_exists: int32 = 1
     if replace:

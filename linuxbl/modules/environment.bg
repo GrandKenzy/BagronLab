@@ -1,10 +1,10 @@
 clause System "linux"
 clause Arch "amd"
 
-; EN: The libc environment boundary is isolated in gnulibrary.
+; EN: The libc environment boundary is isolated in linuxbl.
 ;
-; ES: La frontera del entorno de libc queda aislada en gnulibrary.
-extern c "c":
+; ES: La frontera del entorno de libc queda aislada en linuxbl.
+extern "C" "c":
     getenv(name *: const char) int64
     strlen(value: int64) uint64
     memcpy(destination *: char, source: int64, length: uint64) void

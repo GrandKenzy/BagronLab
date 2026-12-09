@@ -1,9 +1,11 @@
+clause System "linux"
+
 ; EN : Bagron process-argument bridge for the Linux x86_64 entry wrapper.
 ;
 ; ES : Puente de argumentos del proceso de Bagron para el wrapper de entrada
 ; Linux x86_64.
 
-extern bagron "process":
+extern "Bagron" "process":
     __bagron_argc() int32
     __bagron_arg_copy(index: int32, buffer *: char, capacity: int32) int32
 

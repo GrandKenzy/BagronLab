@@ -1,6 +1,6 @@
 # x11gui — pruebas Linux AMD64
 
-Las pruebas usan `x11gui.lib` y un `gnulibrary.lib` actualizado. El runtime
+Las pruebas usan `x11gui.lib` y un `linuxbl.lib` actualizado. El runtime
 Bagron **no** requiere Python; la prueba `send_event.py` usa `ctypes`
 solo para enviar mensajes sintéticos a Xvfb.
 
@@ -17,7 +17,7 @@ solo para enviar mensajes sintéticos a Xvfb.
 ## Ejecución
 
 ```sh
-# Primero instalar desde las fuentes las versiones actuales de gnulibrary y x11gui.
+# Primero instalar desde las fuentes las versiones actuales de linuxbl y x11gui.
 bagron tests/x11gui/smoke.bg -o build/x11-check
 bagron tests/x11gui/click.bg -o build/x11-click
 bagron tests/x11gui/close.bg -o build/x11-close

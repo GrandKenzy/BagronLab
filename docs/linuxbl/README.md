@@ -1,13 +1,13 @@
-# gnulibrary
+# linuxbl
 
-`gnulibrary` es la capa de compatibilidad Linux raw de Bagron para x86_64.
+`linuxbl` es la capa de compatibilidad Linux raw de Bagron para x86_64.
 Expone syscalls directas mediante funciones `@assembler`; no intenta sustituir
 las funciones propias de Bagron ni construir una libc C.
 
 ## Constantes compartidas
 
 Las constantes Linux se definen exclusivamente en
-`gnulibrary/modules/linuxc.bg`. Los consumidores deben importar el módulo y
+`linuxbl/modules/linuxc.bg`. Los consumidores deben importar el módulo y
 usar sus nombres mediante el namespace `linuxc`, por ejemplo:
 
 ```bg
@@ -24,7 +24,7 @@ directorios, flags de apertura, offsets, permisos, memoria mapeada, relojes,
 
 ## Contrato raw
 
-Las funciones de `gnulibrary` conservan el contrato del kernel:
+Las funciones de `linuxbl` conservan el contrato del kernel:
 
 - los errores se devuelven como valores negativos `-errno`;
 - no se escribe `errno` ni se normaliza el resultado como glibc;
@@ -34,7 +34,7 @@ Las funciones de `gnulibrary` conservan el contrato del kernel:
 
 Los syscalls de sockets también devuelven su resultado raw. Los adaptadores
 `Open`, `Accept`, `Connect`, `Bind`, `Listen`, `Send`, `Recv` y `Close`
-normalizan los fallos a sus sentinels de compatibilidad. La resolución DNS sí está disponible en `gnulibrary` mediante el ABI opcional de libc (`getaddrinfo` y `freeaddrinfo`); no existe un syscall de DNS. El helper público `OpenTcpHost` encapsula esa resolución, la conexión y la configuración del timeout.
+normalizan los fallos a sus sentinels de compatibilidad. La resolución DNS sí está disponible en `linuxbl` mediante el ABI opcional de libc (`getaddrinfo` y `freeaddrinfo`); no existe un syscall de DNS. El helper público `OpenTcpHost` encapsula esa resolución, la conexión y la configuración del timeout.
 
 `system.exit` termina solo la hebra llamadora; `system.exit_group` termina
 el proceso completo. Las nuevas operaciones de archivos `fstat`, `pread64`,
@@ -50,13 +50,13 @@ syscall que recupere `argv` después del arranque, así que esta interfaz usa el
 ABI interno de Bagron y no introduce una dependencia de glibc. El índice cero
 es la ruta del ejecutable; la copia termina en NUL y devuelve bytes copiados.
 
-La documentación específica de `gnulibrary` pertenece a esta carpeta. La
+La documentación específica de `linuxbl` pertenece a esta carpeta. La
 documentación del lenguaje y del compilador debe permanecer en el repositorio
 principal de Bagron.
 
 ## Integración de Net
 
-`net` usa `gnulibrary` para sockets y E/S de archivos, sin redeclarar ABI nativa.
+`net` usa `linuxbl` para sockets y E/S de archivos, sin redeclarar ABI nativa.
 Las entradas añadidas `open_cstr`, `read_chars` y `write_chars` aceptan
 punteros de texto de Bagron y mantienen el retorno raw del kernel. Los
 wrappers públicos de TCP usan `MSG_NOSIGNAL` al enviar datos para evitar
@@ -85,7 +85,7 @@ DNS, y `ReuseAddress` para listeners que deban reiniciarse rápidamente.
 
 ## Integración con mmap
 
-`gnulibrary/modules/system.bg` incorpora las operaciones nativas
+`linuxbl/modules/system.bg` incorpora las operaciones nativas
 `vm_map_rw`, `vm_unmap` y `vm_protect`. La reserva es un
 `mmap` privado/anónimo (`PROT_READ | PROT_WRITE`), la liberación usa
 `munmap` y el cambio de protección usa `mprotect`. Los helpers
@@ -132,4 +132,17 @@ Las nuevas salidas de los helpers tienen la forma `mouse: int32[2]`,
 
 No se implementa todavía XIM, texto Unicode/UTF-8, o tratamiento
 de composición multicaracter. Todos los accesos Xlib permanecen en
-la frontera nativa y no se añaden `extern c` a `x11gui`.
+la frontera nativa y no se añaden `extern "C"` a `x11gui`.
+
+## Migración desde gnulibrary
+
+El paquete se llama `linuxbl`: usa `library linuxbl as Linux` y reconstruye
+los paquetes dependientes. El nombre anterior no se instala como alias.
+Las funciones con arrays consultan `.<len>` y `.<size>` internamente; no
+pases longitudes ni tamaños de elemento como parámetros de metadata.
+Las fronteras externas usan `extern "C"` y el puente de argumentos usa
+`extern "Bagron" "process":`. Los syscalls no cambian de ABI.
+
+Los módulos DNS/entorno, curl y X11 conservan sus dependencias nativas.
+El cargador actual puede enlazarlas al importar el paquete; una aplicación
+que solo use memoria también puede necesitar libc, libcurl y X11.

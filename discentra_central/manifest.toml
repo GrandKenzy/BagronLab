@@ -9,18 +9,18 @@ author = "Discentra Community"
 name = "androidlib"
 file = "androidlib.lib"
 format = "lib1"
-sha256 = "286e7ac554c54dca25ba2ccceedf81e90ad34acdb455a4424fdd4c911da7844a"
-size_bytes = 7547
-signature = "sha256:1fafc60fd14cdc53c56223528467b43ab863b3e3215b17f072c677556b25de03"
+sha256 = "e875e1acdf175b5815f17f749aafebde3d918436f0f5c2dde21c41af961cb104"
+size_bytes = 7862
+signature = "sha256:05b1dc1e651f84797dcf0c9fdafb13112f82e27f3bc1036c8b598603de8677bb"
 
-# Verificación para: gnulibrary
+# Verificación para: linuxbl
 [[packages]]
-name = "gnulibrary"
-file = "gnulibrary.lib"
+name = "linuxbl"
+file = "linuxbl.lib"
 format = "lib1"
-sha256 = "c1e71a3d1457ff5f974a124bcd8800166340958f051b14087d0d6c2527370761"
-size_bytes = 77978
-signature = "sha256:7510b2e88b308b45fa7271eb543697852101cf6ccc6f10391511ea4b1bb658b3"
+sha256 = "da2eddbdbb7448c812d09434ba5fac7eb96ca6a15d1d4efdf310133c78da09c1"
+size_bytes = 87188
+signature = "sha256:d0232fa82b6b4c2f4fd4f34d68431e780cdc96adc2d30328a5e3e841a0696c3a"
 
 # Verificación para: hashlib
 [[packages]]
@@ -54,9 +54,9 @@ signature = "sha256:a028d633d2772fe9c2dfec6ea30f159ee816e5eba71526801f0a388c1844
 name = "mem"
 file = "mem.lib"
 format = "lib1"
-sha256 = "1bbb52a01b9aeabf5fa4e05e73b9f341fb32aa0d1b59442e115c07063d423f43"
-size_bytes = 16965
-signature = "sha256:10fa162ad463ab283d90ef9ac5b691f96819dd246175a69c8a95c8f53cdd6b0c"
+sha256 = "fc582272721ef38dac679c55af166d897c6c8bb4bdd1a7fd3933aba4a249d48b"
+size_bytes = 18903
+signature = "sha256:6853dcce92cb87ff6386c858773a48bdc614be90e46a552726ed77bb1022b643"
 
 # Verificación para: mmap
 [[packages]]
@@ -81,9 +81,9 @@ signature = "sha256:8efe153c62a5a80cc31e18846bb91f247b5d88c518323e535f4e15596370
 name = "string"
 file = "string.lib"
 format = "lib1"
-sha256 = "38fe015cdeb8f069bd449fb99f28f2737f866082e6373cc2ca250689ddd5ae8a"
-size_bytes = 41020
-signature = "sha256:a7ffb22636aaba76e2548b72f84f188083581a3dab52213578c599bd844ac83d"
+sha256 = "334e621876b372758a1326d4467bd709f06b53e63dd8dee5706f3bd510dfec88"
+size_bytes = 52636
+signature = "sha256:a6da3c85bcec2760e65b498de8be4a9b6269ac329d2d7abd184f85280107269a"
 
 # Verificación para: time
 [[packages]]
@@ -99,9 +99,9 @@ signature = "sha256:72db5b21ea2602d368e6557dc0d98918d18d5cdb6bf75618578792d36590
 name = "windows"
 file = "windows.lib"
 format = "lib1"
-sha256 = "c4f55c8d1845ac1d0e290779772e9f55bd0cfd46b7514284b9c89933c58549f4"
-size_bytes = 90690
-signature = "sha256:9babbef2cdcfaf2e7fcfd0e36d0cc86150c3c25fb47f5c1f34bc1752f7d99348"
+sha256 = "7b38e1a25baf073d8a95022c02b7ec09985ea9455bf0342a2c9041b828322c97"
+size_bytes = 93022
+signature = "sha256:aef0082e4bb6a6607d9923b8b601dc740613e3f5c13f3ef81e5fd8d96bd5f3e4"
 
 # Verificación para: x11gui
 [[packages]]

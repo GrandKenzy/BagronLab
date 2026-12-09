@@ -1,5 +1,5 @@
 ; X11 keysyms, modifier masks and convenience predicates.
-; Keyboard layout is respected by XLookupString in gnulibrary.
+; Keyboard layout is respected by XLookupString in linuxbl.
 public KEY_ESCAPE: const usize = 65307
 public KEY_RETURN: const usize = 65293
 public KEY_BACKSPACE: const usize = 65288

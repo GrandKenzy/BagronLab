@@ -1,5 +1,12 @@
-; Portable, allocation-free memory and buffer operations for Bagron.
-; Keep the source package target-independent.
+; Portable memory and buffer operations for Bagron.
 clause System "auto"
 clause Arch "auto"
 clause Privacy "public"
+
+#if OS, "windows"
+library windows as Platform
+#elif OS, "linux"
+library linuxbl as Platform
+#elif OS, "android"
+library androidlib as Platform
+#endif

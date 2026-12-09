@@ -11,16 +11,16 @@ version = "0.1.0"
 kind = "librería"
 format = "lib1"
 file = "androidlib.lib"
-description = "Native Android AArch64 syscall and runtime declarations"
+description = "Bionic-backed Android AArch64 API 35 input/output, memory and process APIs"
 license = "MIT"
 
-# Paquete: gnulibrary
+# Paquete: linuxbl
 [[packages]]
-name = "gnulibrary"
+name = "linuxbl"
 version = "0.1.0"
 kind = "librería"
 format = "lib1"
-file = "gnulibrary.lib"
+file = "linuxbl.lib"
 description = "Linux x86_64 raw syscalls and shared Linux constants"
 license = "MIT"
 
@@ -61,7 +61,7 @@ version = "0.1.0"
 kind = "librería"
 format = "lib1"
 file = "mem.lib"
-description = "Checked byte-array and buffer operations"
+description = "Checked buffer operations and platform allocation APIs"
 license = "MIT"
 
 # Paquete: mmap
@@ -91,7 +91,7 @@ version = "0.1.0"
 kind = "librería"
 format = "lib1"
 file = "string.lib"
-description = "String manipulation utilities"
+description = "ASCII and UTF-8 operations, including an owned dynamic String"
 license = "MIT"
 
 # Paquete: time

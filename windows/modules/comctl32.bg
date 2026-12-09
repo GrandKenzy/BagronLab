@@ -1,3 +1,5 @@
+clause System "windows"
+
 clause Privacy "public"
 
 ; Windows Common Controls (Comctl32) ABI.
@@ -25,7 +27,7 @@ struct INITCOMMONCONTROLSEX:
     size: uint32
     classes: uint32
 
-extern windows "comctl32":
+extern "system" "comctl32":
     InitCommonControlsEx(options *: INITCOMMONCONTROLSEX) int32
     ImageList_Create(width: int32, height: int32, flags_: uint32, initial: int32, growth: int32) usize
     ImageList_Destroy(image_list: usize) int32

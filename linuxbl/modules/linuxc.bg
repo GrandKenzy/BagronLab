@@ -1,4 +1,6 @@
-; Linux constants shared by gnulibrary modules and consumers.
+clause System "linux"
+
+; Linux constants shared by linuxbl modules and consumers.
 clause Privacy "public"
 
 ; File descriptors

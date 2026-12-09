@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; EN: Bagron-owned virtual-memory operations built on Kernel32.
 ;
 ; ES: Operaciones de memoria virtual propias de Bagron construidas sobre Kernel32.
@@ -36,14 +38,17 @@ import {
 public func allocate(size: uint64) MEMORY_REGION:
     return VirtualAlloc(Null, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE)
 
-; EN: Releases a complete region previously returned by allocate.
-; The address must be the allocation base; it cannot be used after success.
-;
-; ES: Libera una región completa obtenida previamente mediante allocate.
-; La dirección debe ser la base de la asignación; no puede usarse tras el éxito.
 @unsafe
+@consume
 public func release(address: MEMORY_REGION) bool:
-    return VirtualFree(address, 0, MEM_RELEASE) != 0
+    ; EN : Releases the complete allocation returned by allocate.
+    ; Consumes the descriptor even on failure; it must not be reused.
+    ;
+    ; ES : Libera la asignación completa devuelta por allocate.
+    ; Consume el descriptor incluso si falla; no debe reutilizarse.
+    bits: VirtualAddressBits
+    bits.address = address_from_region(address)
+    return VirtualFree(bits.region, 0, MEM_RELEASE) != 0
 
 ; EN: Changes protection and stores the previous protection in old_protection.
 ;
@@ -84,21 +89,6 @@ private mold VirtualAddressBits:
 private mold WindowsFileSize:
     native: int64
     portable: usize
-
-; EN: Closes one owned Windows handle and makes the ownership transfer explicit.
-; ES: Cierra un handle Windows owned y hace explicita la transferencia de ownership.
-@unsafe
-@consume
-public func __close_owned_handle(handle: HANDLE) void:
-    CloseHandle(handle)
-    return
-
-; EN: Unmaps one owned file view and makes the ownership transfer explicit.
-; ES: Desmapea una vista de archivo owned y hace explicita la transferencia de ownership.
-@unsafe
-@consume
-public func __unmap_owned_view(view: MEMORY_REGION) bool:
-    return UnmapViewOfFile(view) != 0
 
 @unsafe
 @consume
@@ -141,15 +131,13 @@ public func vm_unmap(address: usize, size: usize) bool:
 @unsafe
 public func vm_map_file(
     path: char[],
-    path_length: Len_t,
-    path_size: Size_t,
     byte_count: usize,
     address *: usize,
     resource *: usize
 ) bool:
     (address) = 0
     (resource) = 0
-    if path_size != 1 || path_length < 2 || byte_count == 0:
+    if path.<size> != 1 || path.<len> < 2 || byte_count == 0:
         return false
 
     file_handle: HANDLE = CreateFileA(
@@ -162,15 +150,15 @@ public func vm_map_file(
         Null
     )
     if GetFileType(file_handle) != FILE_TYPE_DISK:
-        __close_owned_handle(file_handle)
+        CloseHandle(file_handle)
         return false
 
     actual_size: WindowsFileSize
     if GetFileSizeEx(file_handle, $actual_size.native) == 0:
-        __close_owned_handle(file_handle)
+        CloseHandle(file_handle)
         return false
     if actual_size.native <= 0 || actual_size.portable != byte_count:
-        __close_owned_handle(file_handle)
+        CloseHandle(file_handle)
         return false
 
     mapping_handle: HANDLE = CreateFileMappingA(
@@ -181,7 +169,7 @@ public func vm_map_file(
         0,
         Null
     )
-    __close_owned_handle(file_handle)
+    CloseHandle(file_handle)
 
     view: MEMORY_REGION = MapViewOfFile(
         mapping_handle,
@@ -192,12 +180,12 @@ public func vm_map_file(
     )
     view_address: usize = address_from_region(view)
     if view_address == 0:
-        __close_owned_handle(mapping_handle)
+        CloseHandle(mapping_handle)
         return false
 
     ; MapViewOfFile keeps the view valid after its mapping handle is closed.
     ; Releasing it here prevents an opaque handle from escaping this function.
-    __close_owned_handle(mapping_handle)
+    CloseHandle(mapping_handle)
     result_bits: VirtualAddressBits
     result_bits.address = view_address
     (address) = result_bits.address
@@ -214,7 +202,7 @@ public func vm_unmap_file(address: usize, size: usize, resource: usize) bool:
         return false
     address_bits: VirtualAddressBits
     address_bits.address = address
-    if not __unmap_owned_view(address_bits.region):
+    if UnmapViewOfFile(address_bits.region) == 0:
         return false
     return true
 

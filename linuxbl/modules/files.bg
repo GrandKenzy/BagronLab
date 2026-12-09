@@ -1,3 +1,5 @@
+clause System "linux"
+
 clause Privacy "public"
 
 @assembler
@@ -12,7 +14,6 @@ public func openat(dirfd: int32, path *: void, open_flags: uint32, mode: uint32)
         movq $257, %rax
         syscall
     #end
-    return asm
 
 @assembler
 public func lseek(fd: int64, offset: int64, whence: int32) int64:
@@ -22,7 +23,6 @@ public func lseek(fd: int64, offset: int64, whence: int32) int64:
         movq $8, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func fstat(fd: int64, stat_buffer *: void) int64:
@@ -35,7 +35,6 @@ func fstat(fd: int64, stat_buffer *: void) int64:
         movq $5, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func dup3(oldfd: int32, newfd: int32, dup_flags: uint32) int64:
@@ -45,7 +44,6 @@ func dup3(oldfd: int32, newfd: int32, dup_flags: uint32) int64:
         movq $292, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func pipe2(pipefd *: int32, pipe_flags: uint32) int64:
@@ -55,7 +53,6 @@ func pipe2(pipefd *: int32, pipe_flags: uint32) int64:
         movq $293, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func unlinkat(dirfd: int32, path *: void, unlink_flags: uint32) int64:
@@ -66,7 +63,6 @@ func unlinkat(dirfd: int32, path *: void, unlink_flags: uint32) int64:
         movq $263, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func mkdirat(dirfd: int32, path *: void, mode: uint32) int64:
@@ -77,7 +73,6 @@ func mkdirat(dirfd: int32, path *: void, mode: uint32) int64:
         movq $258, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func renameat2(old_dirfd: int32, old_path *: void, new_dirfd: int32, new_path *: void, rename_flags: uint32) int64:
@@ -89,7 +84,6 @@ func renameat2(old_dirfd: int32, old_path *: void, new_dirfd: int32, new_path *:
         movq $316, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func readlinkat(dirfd: int32, path *: void, buffer *: void, size: uint64) int64:
@@ -101,7 +95,6 @@ func readlinkat(dirfd: int32, path *: void, buffer *: void, size: uint64) int64:
         movq $267, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func pread64(fd: int64, buffer *: void, size: uint64, offset: int64) int64:
@@ -115,7 +108,6 @@ func pread64(fd: int64, buffer *: void, size: uint64, offset: int64) int64:
         movq $17, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func pwrite64(fd: int64, buffer *: void, size: uint64, offset: int64) int64:
@@ -129,7 +121,6 @@ func pwrite64(fd: int64, buffer *: void, size: uint64, offset: int64) int64:
         movq $18, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func fsync(fd: int64) int64:
@@ -140,7 +131,6 @@ func fsync(fd: int64) int64:
         movq $74, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func fdatasync(fd: int64) int64:
@@ -151,7 +141,6 @@ func fdatasync(fd: int64) int64:
         movq $75, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func ftruncate(fd: int64, length: int64) int64:
@@ -162,7 +151,6 @@ func ftruncate(fd: int64, length: int64) int64:
         movq $77, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func newfstatat(dirfd: int32, path *: void, stat_buffer *: void, stat_flags: uint32) int64:
@@ -176,7 +164,6 @@ func newfstatat(dirfd: int32, path *: void, stat_buffer *: void, stat_flags: uin
         movq $262, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func getcwd(buffer *: void, size: uint64) int64:
@@ -187,7 +174,6 @@ func getcwd(buffer *: void, size: uint64) int64:
         movq $79, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func chdir(path *: void) int64:
@@ -198,7 +184,6 @@ func chdir(path *: void) int64:
         movq $80, %rax
         syscall
     #end
-    return asm
 
 @assembler
 func getdents64(fd: int64, buffer *: void, size: uint64) int64:
@@ -209,7 +194,6 @@ func getdents64(fd: int64, buffer *: void, size: uint64) int64:
         movq $217, %rax
         syscall
     #end
-    return asm
 
 
 ; Typed C-string entry point for Linux openat, for Bagron network clients.
@@ -220,7 +204,6 @@ public func open_cstr(dirfd: int32, path *: const char, open_flags: uint32, mode
         movq $257, %rax
         syscall
     #end
-    return asm
 
 ; Linux openat2(2) resolves a requested path beneath an already opened root.
 ; Reject symlinks, magic links, and paths escaping the allowed directory.
@@ -237,7 +220,6 @@ private func openat2_beneath(dirfd: int64, path *: const char, how *: NetOpenHow
         movq $437, %rax
         syscall
     #end
-    return asm
 
 @unsafe
 public func open_read_beneath(root *: const char, relative *: const char) int64:

@@ -1,3 +1,5 @@
+clause System "linux"
+
 clause Privacy "public"
 
 ; EN: General socket error indicators.
@@ -118,7 +120,7 @@ struct ADDRINFO:
 ; CUIDADO: Linux has no getaddrinfo syscall. The resolver is a libc boundary,
 ; kept here so net does not redeclare native APIs and socket ownership stays
 ; inside the canonical platform library.
-extern c "c":
+extern "C" "c":
     getaddrinfo(
         node *: const char,
         service *: const char,
@@ -140,7 +142,6 @@ func socket(domain: int32, kind: int32, protocol: int32) int64:
         movq $41, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -154,7 +155,6 @@ func connect(sock: usize, addr *: const void, addrlen: int32) int32:
         movq $42, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -168,7 +168,6 @@ func accept(sock: usize, addr *: void, addrlen *: int32) int64:
         movq $43, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -183,7 +182,6 @@ func accept4(sock: usize, addr *: void, addrlen *: int32, flags_: uint32) usize:
         movq $288, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -197,7 +195,6 @@ func bind(sock: usize, addr *: void, addrlen: int32) int32:
         movq $49, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -211,7 +208,6 @@ func listen(sock: usize, backlog: int32) int32:
         movq $50, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -226,7 +222,6 @@ func sendto(sock: usize, buf *: const void, len: int32, flags_: int32, dest_addr
         movq $44, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -241,7 +236,6 @@ func recvfrom(sock: usize, buf *: void, len: int32, flags_: int32, src_addr *: v
         movq $45, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -258,7 +252,6 @@ func send(sock: usize, buf *: const void, len: int32, flags_: int32) int32:
         movq $44, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -275,7 +268,6 @@ func recv(sock: usize, buf *: void, len: int32, flags_: int32) int32:
         movq $45, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -289,7 +281,6 @@ func shutdown(sock: usize, how: int32) int32:
         movq $48, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -303,7 +294,6 @@ func getsockname(sock: usize, addr *: void, addrlen *: int32) int32:
         movq $51, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -317,7 +307,6 @@ func getpeername(sock: usize, addr *: void, addrlen *: int32) int32:
         movq $52, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -332,7 +321,6 @@ func socketpair(domain: int32, kind: int32, protocol: int32, sv *: int32) int32:
         movq $53, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -347,7 +335,6 @@ func setsockopt(sock: usize, level: int32, option: int32, value *: void, value_l
         movq $54, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -362,7 +349,6 @@ func getsockopt(sock: usize, level: int32, option: int32, value *: void, value_l
         movq $55, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -376,7 +362,6 @@ func close_socket(sock: usize) int32:
         movq $3, %rax
         syscall
     #end
-    return asm
 
 
 @assembler
@@ -387,7 +372,6 @@ func htons(port: int32) uint16:
         movl %edi, %eax
         rolw $8, %ax
     #end
-    return asm
 
 
 @assembler
@@ -398,7 +382,6 @@ func ntohs(port: uint16) int32:
         movzwl %di, %eax
         rolw $8, %ax
     #end
-    return asm
 
 
 @unsafe

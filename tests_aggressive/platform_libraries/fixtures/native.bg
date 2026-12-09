@@ -1,0 +1,57 @@
+#if OS, "windows"
+clause System "windows"
+clause Arch "amd"
+library windows as Platform
+#else
+clause System "linux"
+clause Arch "amd"
+library linuxbl as Platform
+#endif
+
+import { process_arg_count, process_arg_copy, frequency, ticks, vm_map_rw, vm_unmap, directory_entry } from Platform
+
+@unsafe
+func main() int32:
+    ; EN : Checks native arguments, clocks, mapping and bounded directory output.
+    ;
+    ; ES : Comprueba argumentos, relojes, mapeo y salida acotada de directorios.
+    if process_arg_count() < 1:
+        return 1
+    argument: char[512]
+    if process_arg_copy(0, $argument[0], 512) <= 0:
+        return 2
+    if frequency() <= 0 || ticks() <= 0:
+        return 3
+    if vm_map_rw(0) != 0:
+        return 4
+    address: usize = vm_map_rw(4096)
+    if address == 0:
+        return 5
+    if not vm_unmap(address, 4096):
+        return 6
+    ; The test directory contains one entry named a; two chars fit it exactly.
+    path: char[2] = "."
+    name: char[2]
+    tiny: char[1]
+    actual: usize = 0
+    kind: uint32 = 0
+    bytes: int64 = 0
+    access: int64 = 0
+    modified: int64 = 0
+    created: int64 = 0
+#if OS, "windows"
+    if directory_entry(path, 0, tiny, $actual, $kind, $bytes, $access, $modified, $created):
+        return 7
+    if not directory_entry(path, 0, name, $actual, $kind, $bytes, $access, $modified, $created):
+        return 8
+#else
+    if directory_entry($path[0], 0, tiny, $actual, $kind, $bytes, $access, $modified, $created):
+        return 7
+    if not directory_entry($path[0], 0, name, $actual, $kind, $bytes, $access, $modified, $created):
+        return 8
+#endif
+    if actual == 0 || actual >= name.<len>:
+        return 9
+    if name[actual] != 0:
+        return 10
+    return 0

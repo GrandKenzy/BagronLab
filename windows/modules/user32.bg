@@ -1,3 +1,5 @@
+clause System "windows"
+
 clause Privacy "public"
 
 ; Win32 User32 native ABI (Microsoft x64).
@@ -68,7 +70,7 @@ struct WIN32_PAINTSTRUCT:
     update: int32
     reserved: byte[32]
 
-extern windows "user32":
+extern "system" "user32":
     RegisterClassExW(details *: WIN32_WNDCLASSEXW) uint16
     UnregisterClassW(class_name *: const uint16, instance: usize) int32
     CreateWindowExW(

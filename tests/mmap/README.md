@@ -12,7 +12,7 @@
 - Liberación, cierre repetido y reapertura de la región.
 - Que la dirección prestada deja de exponerse tras `close()`.
 
-Con Bagron 1.1.4+ y `gnulibrary` actualizada (Linux) o `windows`
+Con Bagron 1.1.4+ y `linuxbl` actualizada (Linux) o `windows`
 actualizada (Windows):
 
 ```sh

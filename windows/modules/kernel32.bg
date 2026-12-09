@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; EN: Native Kernel32 ABI declarations for Bagron on Windows x64.
 ; This module declares Windows DLL symbols; it does not implement C wrappers.
 ;
@@ -119,7 +121,7 @@ public FILE_MAP_COPY: const uint32 = 1
 public FILE_MAP_WRITE: const uint32 = 2
 public FILE_MAP_READ: const uint32 = 4
 
-extern windows "kernel32":
+extern "system" "kernel32":
     ; EN: Returns the module handle for a loaded module, or the current executable for Null.
     ; ES: Devuelve el handle de modulo; Null identifica el ejecutable actual.
     GetModuleHandleW(module_name *: const uint16) usize
@@ -174,6 +176,7 @@ extern windows "kernel32":
     ; EN: Unmaps a view previously returned by MapViewOfFile.
     ;
     ; ES: Desmapea una vista obtenida previamente mediante MapViewOfFile.
+    @consume
     UnmapViewOfFile(base_address: MEMORY_REGION) int32
 
     ; EN: Creates or opens a UTF-16 path using the native file-handle ABI.
@@ -192,6 +195,7 @@ extern windows "kernel32":
     ; EN: Closes an operating-system handle and returns Win32 success status.
     ;
     ; ES: Cierra un handle del sistema y devuelve el estado de éxito Win32.
+    @consume
     CloseHandle(handle: HANDLE) int32
 
     ; EN: Reads bytes from a handle into a caller-owned buffer.
@@ -325,6 +329,7 @@ extern windows "kernel32":
     ; ES: Inicia, avanza y cierra una búsqueda de directorio ANSI.
     FindFirstFileA(pattern *: const char, data *: void) HANDLE
     FindNextFileA(search: HANDLE, data *: void) int32
+    @consume
     FindClose(search: HANDLE) int32
 
     ; EN: Changes process-directory and environment state using Kernel32.

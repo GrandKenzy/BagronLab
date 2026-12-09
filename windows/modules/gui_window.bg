@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; High-level Windows window helpers built on the native user32 module.
 
 import {

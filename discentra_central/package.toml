@@ -1,17 +1,33 @@
 [package]
-name = "bagron-standard-suite"
-version = "1.0.0"
-kind = "librería"
-format = "lib1"
-description = "Monorepo con la suite oficial de librerías y utilidades para Bagron"
+name = "standard"
+version = "0.1.0"
+kind = "suite"
+format = "suite"
+file = "standard.bgsuite"
+description = "Bagron standard libraries distributed together and installed as individual .lib files"
 license = "MIT"
 
 [author]
 name = "Discentra Community"
-signature = "sha256:bagronlab-suite"
+signature = ""
 
 [target]
 system = "all"
 arch = "amd"
-min_bagron = "1.1.4"
+min_bagron = "0.1.0"
 
+[suite]
+libraries = [
+    "androidlib",
+    "linuxbl",
+    "hashlib",
+    "io",
+    "math",
+    "mem",
+    "mmap",
+    "os",
+    "string",
+    "time",
+    "windows",
+    "x11gui",
+]

@@ -1,3 +1,5 @@
+clause System "windows"
+
 ; High-level immediate-mode GDI drawing helpers.
 
 import {
