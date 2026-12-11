@@ -17,7 +17,7 @@ library string as String
 #else
 clause System "auto"
 clause Arch "auto"
-#end
+#endif
 
 import { clear_error as IoClearError, last_error as IoLastError } from error
 import { arg_count, arg_copy } from args

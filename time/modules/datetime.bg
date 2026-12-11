@@ -32,20 +32,20 @@ struct DateTime:
 ; Calendar inspection
 ; ============================================================================
 
-; EN: Returns true if the specified year is a leap year in the Gregorian calendar.
-;
-; ES: Devuelve true si el anio especificado es bisiesto en el calendario gregoriano.
 func is_leap_year(year: int64) bool:
+    ; EN : Returns true if the specified year is a leap year in the Gregorian calendar.
+    ;
+    ; ES : Devuelve true si el anio especificado es bisiesto en el calendario gregoriano.
     if (year % 400) == 0:
         return true
     if (year % 100) == 0:
         return false
     return (year % 4) == 0
 
-; EN: Returns the number of days in the specified month of a given year (1-12).
-;
-; ES: Devuelve la cantidad de dias del mes especificado en un anio dado (1-12).
 func days_in_month(year: int64, month: int64) int64:
+    ; EN : Returns the number of days in the specified month of a given year (1-12).
+    ;
+    ; ES : Devuelve la cantidad de dias del mes especificado en un anio dado (1-12).
     if month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12:
         return 31
     if month == 4 || month == 6 || month == 9 || month == 11:
@@ -56,10 +56,10 @@ func days_in_month(year: int64, month: int64) int64:
         return 28
     return 0
 
-; EN: Returns the total number of days in a year (366 for leap years, 365 otherwise).
-;
-; ES: Devuelve la cantidad total de dias en un anio (366 para bisiestos, 365 en caso contrario).
 func days_in_year(year: int64) int64:
+    ; EN : Returns the total number of days in a year (366 for leap years, 365 otherwise).
+    ;
+    ; ES : Devuelve la cantidad total de dias en un anio (366 para bisiestos, 365 en caso contrario).
     if is_leap_year(year):
         return 366
     return 365
@@ -68,13 +68,13 @@ func days_in_year(year: int64) int64:
 ; Timestamp conversions
 ; ============================================================================
 
-; EN: Converts Unix seconds since 1970-01-01 00:00:00 UTC into a broken-down DateTime.
-; Uses the proleptic Gregorian civil calendar algorithm.
-;
-; ES: Convierte segundos Unix desde 1970-01-01 00:00:00 UTC en un DateTime desglosado.
-; Usa el algoritmo del calendario civil gregoriano proleptico.
 @unsafe
 func from_unix_seconds(unix_sec: int64) DateTime:
+    ; EN : Converts Unix seconds since 1970-01-01 00:00:00 UTC into a broken-down DateTime.
+    ; Uses the proleptic Gregorian civil calendar algorithm.
+    ;
+    ; ES : Convierte segundos Unix desde 1970-01-01 00:00:00 UTC en un DateTime desglosado.
+    ; Usa el algoritmo del calendario civil gregoriano proleptico.
     days: int64 = unix_sec / 86400
     rem_sec: int64 = unix_sec % 86400
     if rem_sec < 0:
@@ -138,11 +138,11 @@ func from_unix_seconds(unix_sec: int64) DateTime:
 
     return dt
 
-; EN: Converts Unix milliseconds into a broken-down DateTime with millisecond precision.
-;
-; ES: Convierte milisegundos Unix en un DateTime desglosado con precision de milisegundos.
 @unsafe
 func from_unix_ms(unix_ms: int64) DateTime:
+    ; EN : Converts Unix milliseconds into a broken-down DateTime with millisecond precision.
+    ;
+    ; ES : Convierte milisegundos Unix en un DateTime desglosado con precision de milisegundos.
     sec: int64 = unix_ms / 1000
     rem_ms: int64 = unix_ms % 1000
     if rem_ms < 0:
@@ -153,11 +153,11 @@ func from_unix_ms(unix_ms: int64) DateTime:
     dt.millisecond = rem_ms
     return dt
 
-; EN: Converts a broken-down DateTime into Unix seconds since 1970-01-01 00:00:00 UTC.
-;
-; ES: Convierte un DateTime desglosado en segundos Unix desde 1970-01-01 00:00:00 UTC.
 @unsafe
 func to_unix_seconds(dt: DateTime) int64:
+    ; EN : Converts a broken-down DateTime into Unix seconds since 1970-01-01 00:00:00 UTC.
+    ;
+    ; ES : Convierte un DateTime desglosado en segundos Unix desde 1970-01-01 00:00:00 UTC.
     y: int64 = dt.year
     m: int64 = dt.month
     d: int64 = dt.day
@@ -189,11 +189,11 @@ func to_unix_seconds(dt: DateTime) int64:
     total_sec: int64 = (days * 86400) + (h * 3600) + (min * 60) + s
     return total_sec
 
-; EN: Returns the current UTC wall-clock time as a broken-down DateTime.
-;
-; ES: Devuelve la hora de reloj UTC actual como un DateTime desglosado.
 @unsafe
 func now_datetime() DateTime:
+    ; EN : Returns the current UTC wall-clock time as a broken-down DateTime.
+    ;
+    ; ES : Devuelve la hora de reloj UTC actual como un DateTime desglosado.
     return from_unix_ms(Platform.unix_milliseconds())
 
 ; ============================================================================
@@ -211,8 +211,8 @@ func digit_to_char(digit: int64) char:
     return digits[idx]
 
 @unsafe
-func write_2digits(val: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t, offset: usize) void:
-    if dest_sz != 1 || offset + 2 > dest_len:
+func write_2digits(val: int64, dest: char[], offset: usize) void:
+    if dest.<size> != 1 || offset + 2 > dest.<len>:
         return
     v: int64 = val
     if v < 0:
@@ -224,8 +224,8 @@ func write_2digits(val: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t, o
     return
 
 @unsafe
-func write_4digits(val: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t, offset: usize) void:
-    if dest_sz != 1 || offset + 4 > dest_len:
+func write_4digits(val: int64, dest: char[], offset: usize) void:
+    if dest.<size> != 1 || offset + 4 > dest.<len>:
         return
     v: int64 = val
     if v < 0:
@@ -240,16 +240,16 @@ func write_4digits(val: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t, o
     dest[offset + 3] = digit_to_char(d3)
     return
 
-; EN: Formats a DateTime into an ISO-8601 string: YYYY-MM-DDTHH:MM:SSZ.
-; Requires dest capacity of at least 20 characters. Returns 20 on success, or 0 if dest is small.
-; Appends a null terminator if capacity allows.
-;
-; ES: Formatea un DateTime en una cadena ISO-8601: YYYY-MM-DDTHH:MM:SSZ.
-; Requiere capacidad de dest de al menos 20 caracteres. Devuelve 20 en exito, o 0 si dest es chico.
-; Agrega terminador nulo si la capacidad lo permite.
 @unsafe
-func format_iso8601(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
-    if dest_sz != 1 || dest_len < 20:
+func format_iso8601(dt: DateTime, dest: char[]) usize:
+    ; EN : Formats a DateTime into an ISO-8601 string: YYYY-MM-DDTHH:MM:SSZ.
+    ; Requires dest capacity of at least 20 characters. Returns 20 on success, or 0 if dest is small.
+    ; Appends a null terminator if capacity allows.
+    ;
+    ; ES : Formatea un DateTime en una cadena ISO-8601: YYYY-MM-DDTHH:MM:SSZ.
+    ; Requiere capacidad de dest de al menos 20 caracteres. Devuelve 20 en exito, o 0 si dest es chico.
+    ; Agrega terminador nulo si la capacidad lo permite.
+    if dest.<size> != 1 || dest.<len> < 20:
         return 0
 
     write_4digits(dt.year, dest, 0)
@@ -265,19 +265,19 @@ func format_iso8601(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t
     write_2digits(dt.second, dest, 17)
     dest[19] = "Z"
 
-    if dest_len > 20:
+    if dest.<len> > 20:
         dest[20] = "\0"
 
     return 20
 
-; EN: Formats a DateTime into a date string: YYYY-MM-DD.
-; Requires dest capacity of at least 10 characters. Returns 10 on success, or 0 if dest is small.
-;
-; ES: Formatea un DateTime en una cadena de fecha: YYYY-MM-DD.
-; Requiere capacidad de dest de al menos 10 caracteres. Devuelve 10 en exito, o 0 si dest es chico.
 @unsafe
-func format_date(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
-    if dest_sz != 1 || dest_len < 10:
+func format_date(dt: DateTime, dest: char[]) usize:
+    ; EN : Formats a DateTime into a date string: YYYY-MM-DD.
+    ; Requires dest capacity of at least 10 characters. Returns 10 on success, or 0 if dest is small.
+    ;
+    ; ES : Formatea un DateTime en una cadena de fecha: YYYY-MM-DD.
+    ; Requiere capacidad de dest de al menos 10 caracteres. Devuelve 10 en exito, o 0 si dest es chico.
+    if dest.<size> != 1 || dest.<len> < 10:
         return 0
 
     write_4digits(dt.year, dest, 0)
@@ -286,19 +286,19 @@ func format_date(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t) u
     dest[7] = "-"
     write_2digits(dt.day, dest, 8)
 
-    if dest_len > 10:
+    if dest.<len> > 10:
         dest[10] = "\0"
 
     return 10
 
-; EN: Formats a DateTime into a 24-hour time string: HH:MM:SS.
-; Requires dest capacity of at least 8 characters. Returns 8 on success, or 0 if dest is small.
-;
-; ES: Formatea un DateTime en una cadena de hora de 24 horas: HH:MM:SS.
-; Requiere capacidad de dest de al menos 8 caracteres. Devuelve 8 en exito, o 0 si dest es chico.
 @unsafe
-func format_time(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
-    if dest_sz != 1 || dest_len < 8:
+func format_time(dt: DateTime, dest: char[]) usize:
+    ; EN : Formats a DateTime into a 24-hour time string: HH:MM:SS.
+    ; Requires dest capacity of at least 8 characters. Returns 8 on success, or 0 if dest is small.
+    ;
+    ; ES : Formatea un DateTime en una cadena de hora de 24 horas: HH:MM:SS.
+    ; Requiere capacidad de dest de al menos 8 caracteres. Devuelve 8 en exito, o 0 si dest es chico.
+    if dest.<size> != 1 || dest.<len> < 8:
         return 0
 
     write_2digits(dt.hour, dest, 0)
@@ -307,19 +307,19 @@ func format_time(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t) u
     dest[5] = ":"
     write_2digits(dt.second, dest, 6)
 
-    if dest_len > 8:
+    if dest.<len> > 8:
         dest[8] = "\0"
 
     return 8
 
-; EN: Formats a DateTime into a time string with millisecond precision: HH:MM:SS.mmm.
-; Requires dest capacity of at least 12 characters. Returns 12 on success, or 0 if dest is small.
-;
-; ES: Formatea un DateTime en una cadena de hora con precision de milisegundos: HH:MM:SS.mmm.
-; Requiere capacidad de dest de al menos 12 caracteres. Devuelve 12 en exito, o 0 si dest es chico.
 @unsafe
-func format_time_ms(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
-    if dest_sz != 1 || dest_len < 12:
+func format_time_ms(dt: DateTime, dest: char[]) usize:
+    ; EN : Formats a DateTime into a time string with millisecond precision: HH:MM:SS.mmm.
+    ; Requires dest capacity of at least 12 characters. Returns 12 on success, or 0 if dest is small.
+    ;
+    ; ES : Formatea un DateTime en una cadena de hora con precision de milisegundos: HH:MM:SS.mmm.
+    ; Requiere capacidad de dest de al menos 12 caracteres. Devuelve 12 en exito, o 0 si dest es chico.
+    if dest.<size> != 1 || dest.<len> < 12:
         return 0
 
     write_2digits(dt.hour, dest, 0)
@@ -339,7 +339,7 @@ func format_time_ms(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t
     dest[10] = digit_to_char(m1)
     dest[11] = digit_to_char(m2)
 
-    if dest_len > 12:
+    if dest.<len> > 12:
         dest[12] = "\0"
 
     return 12
@@ -349,47 +349,47 @@ func format_time_ms(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t
 ; Date arithmetic
 ; ============================================================================
 
-; EN: Returns dt shifted by a number of seconds (negative values go back in time).
-; The millisecond field is preserved.
-;
-; ES: Devuelve dt desplazado por una cantidad de segundos (negativos retroceden).
-; El campo de milisegundos se conserva.
 @unsafe
 func add_seconds(dt: DateTime, seconds: int64) DateTime:
+    ; EN : Returns dt shifted by a number of seconds (negative values go back in time).
+    ; The millisecond field is preserved.
+    ;
+    ; ES : Devuelve dt desplazado por una cantidad de segundos (negativos retroceden).
+    ; El campo de milisegundos se conserva.
     ms: int64 = dt.millisecond
     out: DateTime = from_unix_seconds(to_unix_seconds(dt) + seconds)
     out.millisecond = ms
     return out
 
-; EN: Returns dt shifted by a number of milliseconds.
-;
-; ES: Devuelve dt desplazado por una cantidad de milisegundos.
 @unsafe
 func add_milliseconds(dt: DateTime, milliseconds: int64) DateTime:
+    ; EN : Returns dt shifted by a number of milliseconds.
+    ;
+    ; ES : Devuelve dt desplazado por una cantidad de milisegundos.
     total: int64 = (to_unix_seconds(dt) * 1000) + dt.millisecond + milliseconds
     return from_unix_ms(total)
 
-; EN: Returns dt shifted by a number of days.
-;
-; ES: Devuelve dt desplazado por una cantidad de dias.
 @unsafe
 func add_days(dt: DateTime, days: int64) DateTime:
+    ; EN : Returns dt shifted by a number of days.
+    ;
+    ; ES : Devuelve dt desplazado por una cantidad de dias.
     return add_seconds(dt, days * 86400)
 
-; EN: Returns the difference a - b in whole seconds.
-;
-; ES: Devuelve la diferencia a - b en segundos enteros.
 @unsafe
 func diff_seconds(a: DateTime, b: DateTime) int64:
+    ; EN : Returns the difference a - b in whole seconds.
+    ;
+    ; ES : Devuelve la diferencia a - b en segundos enteros.
     return to_unix_seconds(a) - to_unix_seconds(b)
 
-; EN: Compares two datetimes. Returns -1 if a is earlier, 0 if equal, 1 if a is later.
-; Milliseconds take part in the comparison.
-;
-; ES: Compara dos datetimes. Devuelve -1 si a es anterior, 0 si son iguales, 1 si a es posterior.
-; Los milisegundos participan en la comparacion.
 @unsafe
 func compare_datetime(a: DateTime, b: DateTime) int64:
+    ; EN : Compares two datetimes. Returns -1 if a is earlier, 0 if equal, 1 if a is later.
+    ; Milliseconds take part in the comparison.
+    ;
+    ; ES : Compara dos datetimes. Devuelve -1 si a es anterior, 0 si son iguales, 1 si a es posterior.
+    ; Los milisegundos participan en la comparacion.
     sa: int64 = to_unix_seconds(a)
     sb: int64 = to_unix_seconds(b)
     if sa < sb:
@@ -402,25 +402,25 @@ func compare_datetime(a: DateTime, b: DateTime) int64:
         return 1
     return 0
 
-; EN: Returns true if a is strictly earlier than b.
-;
-; ES: Devuelve true si a es estrictamente anterior a b.
 @unsafe
 func is_before(a: DateTime, b: DateTime) bool:
+    ; EN : Returns true if a is strictly earlier than b.
+    ;
+    ; ES : Devuelve true si a es estrictamente anterior a b.
     return compare_datetime(a, b) < 0
 
-; EN: Returns true if a is strictly later than b.
-;
-; ES: Devuelve true si a es estrictamente posterior a b.
 @unsafe
 func is_after(a: DateTime, b: DateTime) bool:
+    ; EN : Returns true if a is strictly later than b.
+    ;
+    ; ES : Devuelve true si a es estrictamente posterior a b.
     return compare_datetime(a, b) > 0
 
-; EN: Returns dt truncated to 00:00:00.000 of the same day.
-;
-; ES: Devuelve dt truncado a las 00:00:00.000 del mismo dia.
 @unsafe
 func start_of_day(dt: DateTime) DateTime:
+    ; EN : Returns dt truncated to 00:00:00.000 of the same day.
+    ;
+    ; ES : Devuelve dt truncado a las 00:00:00.000 del mismo dia.
     since_midnight: int64 = (dt.hour * 3600) + (dt.minute * 60) + dt.second
     out: DateTime = from_unix_seconds(to_unix_seconds(dt) - since_midnight)
     out.millisecond = 0
@@ -433,8 +433,8 @@ func start_of_day(dt: DateTime) DateTime:
 ; Copies one entry of a fixed-width, space-padded name table into dest at offset.
 ; Returns the copied length, or 0 if it does not fit.
 @unsafe
-func write_padded_name(names: chain, index: int64, width: usize, dest: char[], dest_len: Len_t, dest_sz: Size_t, offset: usize) usize:
-    if dest_sz != 1:
+func write_padded_name(names: chain, index: int64, width: usize, dest: char[], offset: usize) usize:
+    if dest.<size> != 1:
         return 0
     space: char = " "
     start: usize = 0
@@ -448,7 +448,7 @@ func write_padded_name(names: chain, index: int64, width: usize, dest: char[], d
         n += 1
         if n < width:
             c = names[start + n]
-    if offset + n > dest_len:
+    if offset + n > dest.<len>:
         return 0
     i: usize = 0
     while i < n:
@@ -456,61 +456,61 @@ func write_padded_name(names: chain, index: int64, width: usize, dest: char[], d
         i += 1
     return n
 
-; EN: Writes the full weekday name (Sunday..Saturday) for day_of_week 0..6.
-; Returns the length written, or 0 if the index is invalid or dest is small.
-; Appends a null terminator if capacity allows.
-;
-; ES: Escribe el nombre completo del dia (Sunday..Saturday) para day_of_week 0..6.
-; Devuelve la longitud escrita, o 0 si el indice es invalido o dest es chico.
-; Agrega terminador nulo si la capacidad lo permite.
 @unsafe
-func weekday_name(day_of_week: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
+func weekday_name(day_of_week: int64, dest: char[]) usize:
+    ; EN : Writes the full weekday name (Sunday..Saturday) for day_of_week 0..6.
+    ; Returns the length written, or 0 if the index is invalid or dest is small.
+    ; Appends a null terminator if capacity allows.
+    ;
+    ; ES : Escribe el nombre completo del dia (Sunday..Saturday) para day_of_week 0..6.
+    ; Devuelve la longitud escrita, o 0 si el indice es invalido o dest es chico.
+    ; Agrega terminador nulo si la capacidad lo permite.
     if day_of_week < 0 || day_of_week > 6:
         return 0
     n: usize = write_padded_name("Sunday   Monday   Tuesday  WednesdayThursday Friday   Saturday ", day_of_week, 9, dest, 0)
-    if n > 0 && dest_len > n:
+    if n > 0 && dest.<len> > n:
         dest[n] = "\0"
     return n
 
-; EN: Writes the three-letter weekday abbreviation (Sun..Sat) for day_of_week 0..6.
-; Returns 3 on success, or 0 if the index is invalid or dest is small.
-;
-; ES: Escribe la abreviatura de tres letras del dia (Sun..Sat) para day_of_week 0..6.
-; Devuelve 3 en exito, o 0 si el indice es invalido o dest es chico.
 @unsafe
-func weekday_abbr(day_of_week: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
+func weekday_abbr(day_of_week: int64, dest: char[]) usize:
+    ; EN : Writes the three-letter weekday abbreviation (Sun..Sat) for day_of_week 0..6.
+    ; Returns 3 on success, or 0 if the index is invalid or dest is small.
+    ;
+    ; ES : Escribe la abreviatura de tres letras del dia (Sun..Sat) para day_of_week 0..6.
+    ; Devuelve 3 en exito, o 0 si el indice es invalido o dest es chico.
     if day_of_week < 0 || day_of_week > 6:
         return 0
     n: usize = write_padded_name("SunMonTueWedThuFriSat", day_of_week, 3, dest, 0)
-    if n > 0 && dest_len > n:
+    if n > 0 && dest.<len> > n:
         dest[n] = "\0"
     return n
 
-; EN: Writes the full month name (January..December) for month 1..12.
-; Returns the length written, or 0 if the month is invalid or dest is small.
-;
-; ES: Escribe el nombre completo del mes (January..December) para month 1..12.
-; Devuelve la longitud escrita, o 0 si el mes es invalido o dest es chico.
 @unsafe
-func month_name(month: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
+func month_name(month: int64, dest: char[]) usize:
+    ; EN : Writes the full month name (January..December) for month 1..12.
+    ; Returns the length written, or 0 if the month is invalid or dest is small.
+    ;
+    ; ES : Escribe el nombre completo del mes (January..December) para month 1..12.
+    ; Devuelve la longitud escrita, o 0 si el mes es invalido o dest es chico.
     if month < 1 || month > 12:
         return 0
     n: usize = write_padded_name("January  February March    April    May      June     July     August   SeptemberOctober  November December ", month - 1, 9, dest, 0)
-    if n > 0 && dest_len > n:
+    if n > 0 && dest.<len> > n:
         dest[n] = "\0"
     return n
 
-; EN: Writes the three-letter month abbreviation (Jan..Dec) for month 1..12.
-; Returns 3 on success, or 0 if the month is invalid or dest is small.
-;
-; ES: Escribe la abreviatura de tres letras del mes (Jan..Dec) para month 1..12.
-; Devuelve 3 en exito, o 0 si el mes es invalido o dest es chico.
 @unsafe
-func month_abbr(month: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
+func month_abbr(month: int64, dest: char[]) usize:
+    ; EN : Writes the three-letter month abbreviation (Jan..Dec) for month 1..12.
+    ; Returns 3 on success, or 0 if the month is invalid or dest is small.
+    ;
+    ; ES : Escribe la abreviatura de tres letras del mes (Jan..Dec) para month 1..12.
+    ; Devuelve 3 en exito, o 0 si el mes es invalido o dest es chico.
     if month < 1 || month > 12:
         return 0
     n: usize = write_padded_name("JanFebMarAprMayJunJulAugSepOctNovDec", month - 1, 3, dest, 0)
-    if n > 0 && dest_len > n:
+    if n > 0 && dest.<len> > n:
         dest[n] = "\0"
     return n
 
@@ -519,8 +519,8 @@ func month_abbr(month: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t) us
 ; ============================================================================
 
 @unsafe
-func write_3digits(val: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t, offset: usize) void:
-    if dest_sz != 1 || offset + 3 > dest_len:
+func write_3digits(val: int64, dest: char[], offset: usize) void:
+    if dest.<size> != 1 || offset + 3 > dest.<len>:
         return
     v: int64 = val
     if v < 0:
@@ -530,16 +530,16 @@ func write_3digits(val: int64, dest: char[], dest_len: Len_t, dest_sz: Size_t, o
     dest[offset + 2] = digit_to_char(v % 10)
     return
 
-; EN: Formats a DateTime as an HTTP/RFC 7231 date: "Sat, 09 Mar 2024 16:00:00 GMT".
-; Requires dest capacity of at least 29 characters. Returns 29 on success, or 0 if dest is small
-; or the weekday/month fields are out of range. Appends a null terminator if capacity allows.
-;
-; ES: Formatea un DateTime como fecha HTTP/RFC 7231: "Sat, 09 Mar 2024 16:00:00 GMT".
-; Requiere capacidad de dest de al menos 29 caracteres. Devuelve 29 en exito, o 0 si dest es chico
-; o los campos de dia de la semana/mes estan fuera de rango. Agrega terminador nulo si la capacidad lo permite.
 @unsafe
-func format_http_date(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
-    if dest_sz != 1 || dest_len < 29:
+func format_http_date(dt: DateTime, dest: char[]) usize:
+    ; EN : Formats a DateTime as an HTTP/RFC 7231 date: "Sat, 09 Mar 2024 16:00:00 GMT".
+    ; Requires dest capacity of at least 29 characters. Returns 29 on success, or 0 if dest is small
+    ; or the weekday/month fields are out of range. Appends a null terminator if capacity allows.
+    ;
+    ; ES : Formatea un DateTime como fecha HTTP/RFC 7231: "Sat, 09 Mar 2024 16:00:00 GMT".
+    ; Requiere capacidad de dest de al menos 29 caracteres. Devuelve 29 en exito, o 0 si dest es chico
+    ; o los campos de dia de la semana/mes estan fuera de rango. Agrega terminador nulo si la capacidad lo permite.
+    if dest.<size> != 1 || dest.<len> < 29:
         return 0
     if dt.day_of_week < 0 || dt.day_of_week > 6 || dt.month < 1 || dt.month > 12:
         return 0
@@ -561,40 +561,40 @@ func format_http_date(dt: DateTime, dest: char[], dest_len: Len_t, dest_sz: Size
     dest[26] = "G"
     dest[27] = "M"
     dest[28] = "T"
-    if dest_len > 29:
+    if dest.<len> > 29:
         dest[29] = "\0"
     return 29
 
-; EN: Helper that measures the length of text up to the first NUL terminator or text_len.
-;
-; ES: Auxiliar que mide la longitud del texto hasta el primer terminador NUL o text_len.
 @unsafe
-func text_length(text: char[], text_len: Len_t, text_sz: Size_t) usize:
-    if text_sz != 1 || text_len == 0:
+func text_length(text: char[]) usize:
+    ; EN : Helper that measures the length of text up to the first NUL terminator or text_len.
+    ;
+    ; ES : Auxiliar que mide la longitud del texto hasta el primer terminador NUL o text_len.
+    if text.<size> != 1 || text.<len> == 0:
         return 0
     count: usize = 0
-    while count < text_len && text[count] != 0:
+    while count < text.<len> && text[count] != 0:
         count += 1
     return count
 
-; EN: Formats a DateTime following a strftime-style pattern.
-; Supported: %Y year, %y 2-digit year, %m month, %d day, %H hour, %M minute, %S second,
-; %L milliseconds, %j day of year, %w weekday number (0 = Sunday), %a/%A weekday name,
-; %b/%B month name, %% literal percent. Names are in English.
-; Returns the length written, or 0 if dest is too small or the pattern is invalid.
-; Always appends a null terminator on success.
-;
-; ES: Formatea un DateTime segun un patron estilo strftime.
-; Soporta: %Y anio, %y anio de 2 digitos, %m mes, %d dia, %H hora, %M minuto, %S segundo,
-; %L milisegundos, %j dia del anio, %w numero de dia (0 = Sunday), %a/%A nombre del dia,
-; %b/%B nombre del mes, %% porcentaje literal. Los nombres estan en ingles.
-; Devuelve la longitud escrita, o 0 si dest es chico o el patron es invalido.
-; Siempre agrega terminador nulo en caso de exito.
 @unsafe
-func strftime(dt: DateTime, fmt: char[], fmt_len: Len_t, fmt_sz: Size_t, dest: char[], dest_len: Len_t, dest_sz: Size_t) usize:
-    if fmt_sz != 1 || dest_sz != 1 || dest_len == 0:
+func strftime(dt: DateTime, fmt: char[], dest: char[]) usize:
+    ; EN : Formats a DateTime following a strftime-style pattern.
+    ; Supported: %Y year, %y 2-digit year, %m month, %d day, %H hour, %M minute, %S second,
+    ; %L milliseconds, %j day of year, %w weekday number (0 = Sunday), %a/%A weekday name,
+    ; %b/%B month name, %% literal percent. Names are in English.
+    ; Returns the length written, or 0 if dest is too small or the pattern is invalid.
+    ; Always appends a null terminator on success.
+    ;
+    ; ES : Formatea un DateTime segun un patron estilo strftime.
+    ; Soporta: %Y anio, %y anio de 2 digitos, %m mes, %d dia, %H hora, %M minuto, %S segundo,
+    ; %L milisegundos, %j dia del anio, %w numero de dia (0 = Sunday), %a/%A nombre del dia,
+    ; %b/%B nombre del mes, %% porcentaje literal. Los nombres estan en ingles.
+    ; Devuelve la longitud escrita, o 0 si dest es chico o el patron es invalido.
+    ; Siempre agrega terminador nulo en caso de exito.
+    if fmt.<size> != 1 || dest.<size> != 1 || dest.<len> == 0:
         return 0
-    cap: usize = dest_len - 1
+    cap: usize = dest.<len> - 1
     wd_full: chain = "Sunday   Monday   Tuesday  WednesdayThursday Friday   Saturday "
     wd_abbr: chain = "SunMonTueWedThuFriSat"
     mo_full: chain = "January  February March    April    May      June     July     August   SeptemberOctober  November December "

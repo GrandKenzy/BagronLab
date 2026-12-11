@@ -31,11 +31,11 @@ private func empty_file_info() FileInfo:
 #if OS, "windows"
 
 @unsafe
-public func stat(path: char[], length: Len_t, size: Size_t) FileInfo:
+public func stat(path: char[]) FileInfo:
     ; EN: Reads portable metadata through the Windows backend.
     ;
     ; ES: Lee metadatos portátiles mediante el backend Windows.
-    if size != 1 || length < 2:
+    if path.<size> != 1 || path.<len> < 2:
         return empty_file_info()
     result: FileInfo = empty_file_info()
     kind: uint32 = 0
@@ -65,19 +65,15 @@ public func stat(path: char[], length: Len_t, size: Size_t) FileInfo:
 @unsafe
 public func directory_entry(
     path: char[],
-    path_length: Len_t,
-    path_size: Size_t,
     entry_index: usize,
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
     actual *: usize
 ) FileInfo:
     ; EN: Returns one directory entry through the Windows backend.
     ;
     ; ES: Devuelve una entrada mediante el backend Windows.
     (actual) = 0
-    if path_size != 1 || name_size != 1 || path_length < 2 || name_length < 2:
+    if path.<size> != 1 || name.<size> != 1 || path.<len> < 2 || name.<len> < 2:
         return empty_file_info()
     result: FileInfo = empty_file_info()
     kind: uint32 = 0
@@ -109,11 +105,11 @@ public func directory_entry(
 #elif OS, "linux"
 
 @unsafe
-public func stat(path: char[], length: Len_t, size: Size_t) FileInfo:
+public func stat(path: char[]) FileInfo:
     ; EN: Reads portable metadata through the Linux backend.
     ;
     ; ES: Lee metadatos portátiles mediante el backend Linux.
-    if size != 1 || length < 2:
+    if path.<size> != 1 || path.<len> < 2:
         return empty_file_info()
     result: FileInfo = empty_file_info()
     kind: uint32 = 0
@@ -143,19 +139,15 @@ public func stat(path: char[], length: Len_t, size: Size_t) FileInfo:
 @unsafe
 public func directory_entry(
     path: char[],
-    path_length: Len_t,
-    path_size: Size_t,
     entry_index: usize,
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
     actual *: usize
 ) FileInfo:
     ; EN: Returns one directory entry through the Linux backend.
     ;
     ; ES: Devuelve una entrada mediante el backend Linux.
     (actual) = 0
-    if path_size != 1 || name_size != 1 || path_length < 2 || name_length < 2:
+    if path.<size> != 1 || name.<size> != 1 || path.<len> < 2 || name.<len> < 2:
         return empty_file_info()
     result: FileInfo = empty_file_info()
     kind: uint32 = 0
@@ -186,18 +178,18 @@ public func directory_entry(
 
 #else
 
-public func stat(path: char[], length: Len_t, size: Size_t) FileInfo:
+public func stat(path: char[]) FileInfo:
     ; EN: Returns unknown metadata without a filesystem backend.
     ;
     ; ES: Devuelve metadatos desconocidos sin backend de filesystem.
     return empty_file_info()
 
 @unsafe
-public func directory_entry(path: char[], path_length: Len_t, path_size: Size_t, entry_index: usize, name: char[], name_length: Len_t, name_size: Size_t, actual *: usize) FileInfo:
+public func directory_entry(path: char[], entry_index: usize, name: char[], actual *: usize) FileInfo:
     ; EN: Reports enumeration failure without a filesystem backend.
     ;
     ; ES: Reporta fallo de enumeración sin backend de filesystem.
     (actual) = 0
     return empty_file_info()
 
-#end
+#endif

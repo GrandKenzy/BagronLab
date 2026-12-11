@@ -3,28 +3,32 @@ import { LN2 } from consts
 import { ln, exp } from logs
 
 #if ARCHB, "64"
-; EN: Base-two logarithm for positive x; legacy ln domain for x<=0.
-; ES: Logaritmo en base dos para x positivo.
 public func log2(value: double) double:
+    ; EN : Base-two logarithm for positive x; legacy ln domain for x<=0.
+    ;
+    ; ES : Logaritmo en base dos para x positivo.
     return ln(value) / LN2
 
-; EN: Base-b logarithm with explicit domain check.
-; ES: Logaritmo con base b; rechaza entradas fuera de dominio.
 @unsafe
 public func log_base_checked(value: double, base: double, result *: double) bool:
+    ; EN : Base-b logarithm with explicit domain check.
+    ;
+    ; ES : Logaritmo con base b; rechaza entradas fuera de dominio.
     if value != value || base != base || value <= 0.0 || base <= 0.0 || base == 1.0:
         return false
     (result) = ln(value) / ln(base)
     return true
 
-; EN: 2^value, built on the existing exp implementation.
-; ES: Potencia de dos en punto flotante.
 public func exp2(value: double) double:
+    ; EN : 2^value, built on the existing exp implementation.
+    ;
+    ; ES : Potencia de dos en punto flotante.
     return exp(value * LN2)
 
-; EN: Numerically stable exp(x)-1 near zero, without libc.
-; ES: Calcula exp(x)-1 con mejor precision cerca de cero.
 public func expm1(value: double) double:
+    ; EN : Numerically stable exp(x)-1 near zero, without libc.
+    ;
+    ; ES : Calcula exp(x)-1 con mejor precision cerca de cero.
     if value < -0.25 || value > 0.25:
         return exp(value) - 1.0
     term: double = value
@@ -38,10 +42,11 @@ public func expm1(value: double) double:
         i += 1
     return result
 
-; EN: Stable log(1+x) near zero, rejecting x<=-1.
-; ES: Logaritmo de uno mas x, con dominio comprobado.
 @unsafe
 public func log1p_checked(value: double, result *: double) bool:
+    ; EN : Stable log(1+x) near zero, rejecting x<=-1.
+    ;
+    ; ES : Logaritmo de uno mas x, con dominio comprobado.
     if value != value || value <= -1.0:
         return false
     if value < -0.2 || value > 0.2:
@@ -66,28 +71,32 @@ public func log1p_checked(value: double, result *: double) bool:
     return true
 
 #elif ARCHB, "32"
-; EN: Base-two logarithm for positive x; legacy ln domain for x<=0.
-; ES: Logaritmo en base dos para x positivo.
 public func log2(value: float) float:
+    ; EN : Base-two logarithm for positive x; legacy ln domain for x<=0.
+    ;
+    ; ES : Logaritmo en base dos para x positivo.
     return ln(value) / LN2
 
-; EN: Base-b logarithm with explicit domain check.
-; ES: Logaritmo con base b; rechaza entradas fuera de dominio.
 @unsafe
 public func log_base_checked(value: float, base: float, result *: float) bool:
+    ; EN : Base-b logarithm with explicit domain check.
+    ;
+    ; ES : Logaritmo con base b; rechaza entradas fuera de dominio.
     if value != value || base != base || value <= 0.0 || base <= 0.0 || base == 1.0:
         return false
     (result) = ln(value) / ln(base)
     return true
 
-; EN: 2^value, built on the existing exp implementation.
-; ES: Potencia de dos en punto flotante.
 public func exp2(value: float) float:
+    ; EN : 2^value, built on the existing exp implementation.
+    ;
+    ; ES : Potencia de dos en punto flotante.
     return exp(value * LN2)
 
-; EN: Numerically stable exp(x)-1 near zero, without libc.
-; ES: Calcula exp(x)-1 con mejor precision cerca de cero.
 public func expm1(value: float) float:
+    ; EN : Numerically stable exp(x)-1 near zero, without libc.
+    ;
+    ; ES : Calcula exp(x)-1 con mejor precision cerca de cero.
     if value < -0.25 || value > 0.25:
         return exp(value) - 1.0
     term: float = value
@@ -101,10 +110,11 @@ public func expm1(value: float) float:
         i += 1
     return result
 
-; EN: Stable log(1+x) near zero, rejecting x<=-1.
-; ES: Logaritmo de uno mas x, con dominio comprobado.
 @unsafe
 public func log1p_checked(value: float, result *: float) bool:
+    ; EN : Stable log(1+x) near zero, rejecting x<=-1.
+    ;
+    ; ES : Logaritmo de uno mas x, con dominio comprobado.
     if value != value || value <= -1.0:
         return false
     if value < -0.2 || value > 0.2:
@@ -128,4 +138,4 @@ public func log1p_checked(value: float, result *: float) bool:
     (result) = sum
     return true
 
-#end
+#endif

@@ -3,9 +3,10 @@ import { hypot } from geo
 import { sqrt } from sqrt
 
 #if ARCHB, "64"
-; EN: 3D length. Scales inputs to reduce overflow and underflow.
-; ES: Magnitud de tres componentes con normalizacion numerica.
 public func hypot3(x: double, y: double, z: double) double:
+    ; EN : 3D length. Scales inputs to reduce overflow and underflow.
+    ;
+    ; ES : Magnitud de tres componentes con normalizacion numerica.
     ax: double = x
     ay: double = y
     az: double = z
@@ -29,30 +30,35 @@ public func hypot3(x: double, y: double, z: double) double:
     nz: double = az / larger
     return larger * sqrt(nx * nx + ny * ny + nz * nz)
 
-; EN: Distance between 2D points.
-; ES: Distancia entre dos puntos 2D.
 public func distance2(x1: double, y1: double, x2: double, y2: double) double:
+    ; EN : Distance between 2D points.
+    ;
+    ; ES : Distancia entre dos puntos 2D.
     return hypot(x2 - x1, y2 - y1)
 
-; EN: Distance between 3D points.
-; ES: Distancia entre dos puntos 3D.
 public func distance3(x1: double, y1: double, z1: double, x2: double, y2: double, z2: double) double:
+    ; EN : Distance between 3D points.
+    ;
+    ; ES : Distancia entre dos puntos 3D.
     return hypot3(x2 - x1, y2 - y1, z2 - z1)
 
-; EN: Scalar dot product of two 2D vectors.
-; ES: Producto punto de dos vectores 2D.
 public func dot2(ax: double, ay: double, bx: double, by: double) double:
+    ; EN : Scalar dot product of two 2D vectors.
+    ;
+    ; ES : Producto punto de dos vectores 2D.
     return ax * bx + ay * by
 
-; EN: Signed 2D cross product (determinant).
-; ES: Producto cruz 2D con signo.
 public func cross2(ax: double, ay: double, bx: double, by: double) double:
+    ; EN : Signed 2D cross product (determinant).
+    ;
+    ; ES : Producto cruz 2D con signo.
     return ax * by - ay * bx
 
 #elif ARCHB, "32"
-; EN: 3D length. Scales inputs to reduce overflow and underflow.
-; ES: Magnitud de tres componentes con normalizacion numerica.
 public func hypot3(x: float, y: float, z: float) float:
+    ; EN : 3D length. Scales inputs to reduce overflow and underflow.
+    ;
+    ; ES : Magnitud de tres componentes con normalizacion numerica.
     ax: float = x
     ay: float = y
     az: float = z
@@ -76,24 +82,28 @@ public func hypot3(x: float, y: float, z: float) float:
     nz: float = az / larger
     return larger * sqrt(nx * nx + ny * ny + nz * nz)
 
-; EN: Distance between 2D points.
-; ES: Distancia entre dos puntos 2D.
 public func distance2(x1: float, y1: float, x2: float, y2: float) float:
+    ; EN : Distance between 2D points.
+    ;
+    ; ES : Distancia entre dos puntos 2D.
     return hypot(x2 - x1, y2 - y1)
 
-; EN: Distance between 3D points.
-; ES: Distancia entre dos puntos 3D.
 public func distance3(x1: float, y1: float, z1: float, x2: float, y2: float, z2: float) float:
+    ; EN : Distance between 3D points.
+    ;
+    ; ES : Distancia entre dos puntos 3D.
     return hypot3(x2 - x1, y2 - y1, z2 - z1)
 
-; EN: Scalar dot product of two 2D vectors.
-; ES: Producto punto de dos vectores 2D.
 public func dot2(ax: float, ay: float, bx: float, by: float) float:
+    ; EN : Scalar dot product of two 2D vectors.
+    ;
+    ; ES : Producto punto de dos vectores 2D.
     return ax * bx + ay * by
 
-; EN: Signed 2D cross product (determinant).
-; ES: Producto cruz 2D con signo.
 public func cross2(ax: float, ay: float, bx: float, by: float) float:
+    ; EN : Signed 2D cross product (determinant).
+    ;
+    ; ES : Producto cruz 2D con signo.
     return ax * by - ay * bx
 
-#end
+#endif

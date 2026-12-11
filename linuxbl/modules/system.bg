@@ -85,7 +85,7 @@ public func read(fd: int64, buf *: void, size: usize) int64:
     #end
 
 @assembler
-public func write(fd: int64, buf *: void, size: usize) int64:
+public func write(fd: int64, buf *: const void, size: usize) int64:
     ; EN: Writes up to size bytes from buf to fd.
     ; ES: Escribe bytes desde un buffer a un archivo.
     #assembler "att"

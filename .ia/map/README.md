@@ -16,10 +16,37 @@
 - Array contracts use `.<len>` and `.<size>`; compiler metadata parameters
   are no longer part of the source signatures.
 - Consumers select the renamed package in their `main.bg`; documentation and
-  Central descriptors follow the same name. Other portable libraries still
-  need their own syntax migration before rebuilding the whole standard suite.
+  Central descriptors follow the same name. All standard components now use
+  compiler members instead of metadata parameters and `#endif` for conditions.
 - Tests: `tests_aggressive/platform_libraries/README.md`. Native compilation
   is intentionally excluded from the quick `tests/` tree.
+
+## Standard libraries
+
+`scripts/build_standard.py` orders components by dependencies in every target
+branch, builds against isolated packages and publishes only after the full
+suite is valid. `tests_aggressive/standard` owns the native fixtures and runner;
+it covers portable APIs on Windows/Linux and X11 under a private Xvfb display.
+The Windows `os.close_file` wrapper consumes its opaque handle. `File.close`
+retains its idempotent class API. Output obtains a fresh borrowed stdout handle
+for each native write, so it also follows process redirection.
+
+`io` holds Windows standard streams in private `mold` views: their handles
+belong to the process and must not be closed by individual reads or writes.
+Windows `File` also keeps its ABI handle in a private view, with lifetime
+managed by its `closed` flag, `close()` and `__deletion__`. The compiler does
+not infer those method effects as a field ownership proof; the wrapper's
+idempotent native close is therefore tested at runtime. The view must not be
+copied into a second independent file owner.
+
+The compiler must include the 0.1.1 development fixes for module-local function
+lookup, repeated aliases and ABI-compatible shared extern declarations.
+Array constructors also require the initializer forwarding correction:
+their parameter storage and hidden length remain available inside calls
+made by field initializers, including `super` and `__frontend__`.
+Portable lib1 manifests currently record the packaging host, so build and test
+the suite separately on Windows and Linux; do not label one host's archive as
+an Android build of its portable components.
 
 ## Native dependencies
 

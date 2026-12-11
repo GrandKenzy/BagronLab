@@ -2,19 +2,22 @@
 import { exp } from logs
 
 #if ARCHB, "64"
-; EN: Hyperbolic sine, may overflow for large magnitudes.
-; ES: Seno hiperbolico.
 public func sinh(value: double) double:
+    ; EN : Hyperbolic sine, may overflow for large magnitudes.
+    ;
+    ; ES : Seno hiperbolico.
     return 0.5 * (exp(value) - exp(0.0 - value))
 
-; EN: Hyperbolic cosine, may overflow for large magnitudes.
-; ES: Coseno hiperbolico.
 public func cosh(value: double) double:
+    ; EN : Hyperbolic cosine, may overflow for large magnitudes.
+    ;
+    ; ES : Coseno hiperbolico.
     return 0.5 * (exp(value) + exp(0.0 - value))
 
-; EN: Stable hyperbolic tangent, saturates at high magnitude.
-; ES: Tangente hiperbolica numericamente estable.
 public func tanh(value: double) double:
+    ; EN : Stable hyperbolic tangent, saturates at high magnitude.
+    ;
+    ; ES : Tangente hiperbolica numericamente estable.
     if value > 20.0:
         return 1.0
     if value < -20.0:
@@ -29,19 +32,22 @@ public func tanh(value: double) double:
     return result
 
 #elif ARCHB, "32"
-; EN: Hyperbolic sine, may overflow for large magnitudes.
-; ES: Seno hiperbolico.
 public func sinh(value: float) float:
+    ; EN : Hyperbolic sine, may overflow for large magnitudes.
+    ;
+    ; ES : Seno hiperbolico.
     return 0.5 * (exp(value) - exp(0.0 - value))
 
-; EN: Hyperbolic cosine, may overflow for large magnitudes.
-; ES: Coseno hiperbolico.
 public func cosh(value: float) float:
+    ; EN : Hyperbolic cosine, may overflow for large magnitudes.
+    ;
+    ; ES : Coseno hiperbolico.
     return 0.5 * (exp(value) + exp(0.0 - value))
 
-; EN: Stable hyperbolic tangent, saturates at high magnitude.
-; ES: Tangente hiperbolica numericamente estable.
 public func tanh(value: float) float:
+    ; EN : Stable hyperbolic tangent, saturates at high magnitude.
+    ;
+    ; ES : Tangente hiperbolica numericamente estable.
     if value > 20.0:
         return 1.0
     if value < -20.0:
@@ -55,4 +61,4 @@ public func tanh(value: float) float:
         return 0.0 - result
     return result
 
-#end
+#endif

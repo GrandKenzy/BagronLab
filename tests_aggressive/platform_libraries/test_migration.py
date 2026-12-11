@@ -85,7 +85,7 @@ class PlatformMigrationTests(unittest.TestCase):
                          'ANDROID_NDK_HOME or ANDROID_NDK_ROOT required')
     def test_android_aarch64_elf(self):
         source = self.work / 'android.bg'
-        shutil.copy2(ROOT / 'tests/androidlib/main.bg', source)
+        shutil.copy2(ROOT / 'tests_aggressive/standard/fixtures/androidlib/main.bg', source)
         output = self.work / 'android-smoke'
         self.run_cli(str(source), '-o', str(output))
         header = output.read_bytes()[:20]

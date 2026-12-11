@@ -13,10 +13,11 @@ public class Mapping:
         self.writable: bool = false
         self.file_backed: bool = false
 
-    ; EN: Maps byte_count anonymous bytes as readable and writable.
-    ; ES: Reserva byte_count bytes anonimos de lectura/escritura.
     @unsafe
     func open(byte_count: usize) bool:
+        ; EN : Maps byte_count anonymous bytes as readable and writable.
+        ;
+        ; ES : Reserva byte_count bytes anonimos de lectura/escritura.
         if self.active || byte_count == 0:
             return false
         addr: usize = Platform.vm_map_rw(byte_count)
@@ -30,20 +31,18 @@ public class Mapping:
         self.file_backed = false
         return true
 
-    ; EN: Maps an existing file as a read-only source region.
-    ; The caller must provide the file size in bytes and close the mapping
-    ; before the source path or its native resources are released.
-    ;
-    ; ES: Mapea un archivo existente como una region de solo lectura.
-    ; El llamador proporciona el tamano en bytes y debe cerrar el mapeo antes
-    ; de liberar la ruta o sus recursos nativos.
     @unsafe
     func open_file(
         path: char[],
-        path_length: Len_t,
-        path_size: Size_t,
         byte_count: usize
     ) bool:
+        ; EN : Maps an existing file as a read-only source region.
+        ; The caller must provide the file size in bytes and close the mapping
+        ; before the source path or its native resources are released.
+        ;
+        ; ES : Mapea un archivo existente como una region de solo lectura.
+        ; El llamador proporciona el tamano en bytes y debe cerrar el mapeo antes
+        ; de liberar la ruta o sus recursos nativos.
         if self.active || byte_count == 0:
             return false
         mapped_address: usize = 0
@@ -77,10 +76,11 @@ public class Mapping:
     func size() usize:
         return self.length
 
-    ; EN: Reads a byte if index is in bounds; leaves result unchanged on failure.
-    ; ES: Lee un byte dentro del rango; no altera result si falla.
     @unsafe
     func get(index: usize, result *: byte) bool:
+        ; EN : Reads a byte if index is in bounds; leaves result unchanged on failure.
+        ;
+        ; ES : Lee un byte dentro del rango; no altera result si falla.
         if not self.active || index >= self.length:
             return false
         view: MemoryAddressView
@@ -88,10 +88,11 @@ public class Mapping:
         (result) = view.bytes[index]
         return true
 
-    ; EN: Writes one byte only while the mapping is writable.
-    ; ES: Escribe un byte solo cuando el mapeo permite escritura.
     @unsafe
     func set(index: usize, value: byte) bool:
+        ; EN : Writes one byte only while the mapping is writable.
+        ;
+        ; ES : Escribe un byte solo cuando el mapeo permite escritura.
         if not self.active || not self.writable || index >= self.length:
             return false
         view: MemoryAddressView
@@ -99,11 +100,12 @@ public class Mapping:
         view.bytes[index] = value
         return true
 
-    ; EN: Reads a bounded span into a caller-owned byte array.
-    ; ES: Lee un segmento acotado hacia un arreglo byte[] del llamador.
     @unsafe
-    func read(target: byte[], target_length: Len_t, target_size: Size_t, source_start: usize, count: usize) bool:
-        if not self.active || target_size != 1 || count > target_length:
+    func read(target: byte[], source_start: usize, count: usize) bool:
+        ; EN : Reads a bounded span into a caller-owned byte array.
+        ;
+        ; ES : Lee un segmento acotado hacia un arreglo byte[] del llamador.
+        if not self.active || target.<size> != 1 || count > target.<len>:
             return false
         if source_start > self.length || count > self.length - source_start:
             return false
@@ -115,11 +117,12 @@ public class Mapping:
             i += 1
         return true
 
-    ; EN: Writes a bounded caller-owned byte array into mapped memory.
-    ; ES: Escribe un arreglo byte[] dentro de memoria mapeada.
     @unsafe
-    func write(source: byte[], source_length: Len_t, source_size: Size_t, dest_start: usize, count: usize) bool:
-        if not self.active || not self.writable || source_size != 1 || count > source_length:
+    func write(source: byte[], dest_start: usize, count: usize) bool:
+        ; EN : Writes a bounded caller-owned byte array into mapped memory.
+        ;
+        ; ES : Escribe un arreglo byte[] dentro de memoria mapeada.
+        if not self.active || not self.writable || source.<size> != 1 || count > source.<len>:
             return false
         if dest_start > self.length || count > self.length - dest_start:
             return false
@@ -131,10 +134,11 @@ public class Mapping:
             i += 1
         return true
 
-    ; EN: Fills a bounded mapped span with one byte.
-    ; ES: Rellena un tramo de memoria mapeada con un byte.
     @unsafe
     func fill(start: usize, count: usize, value: byte) bool:
+        ; EN : Fills a bounded mapped span with one byte.
+        ;
+        ; ES : Rellena un tramo de memoria mapeada con un byte.
         if not self.active || not self.writable || start > self.length || count > self.length - start:
             return false
         view: MemoryAddressView
@@ -145,16 +149,18 @@ public class Mapping:
             i += 1
         return true
 
-    ; EN: Zeroes a bounded mapped span; not guaranteed to erase secrets.
-    ; ES: Limpia a cero un tramo; no garantiza borrar secretos.
     @unsafe
     func zero(start: usize, count: usize) bool:
+        ; EN : Zeroes a bounded mapped span; not guaranteed to erase secrets.
+        ;
+        ; ES : Limpia a cero un tramo; no garantiza borrar secretos.
         return self.fill(start, count, 0)
 
-    ; EN: Overlap-safe move inside the same mapping.
-    ; ES: Movimiento seguro ante solapamiento dentro del mismo mapeo.
     @unsafe
     func move_within(destination_start: usize, source_start: usize, count: usize) bool:
+        ; EN : Overlap-safe move inside the same mapping.
+        ;
+        ; ES : Movimiento seguro ante solapamiento dentro del mismo mapeo.
         if not self.active || not self.writable:
             return false
         if destination_start > self.length || count > self.length - destination_start:
@@ -177,11 +183,12 @@ public class Mapping:
                 i += 1
         return true
 
-    ; EN: Copies a mapped span to a caller-owned buffer[].
-    ; ES: Copia un segmento mapeado hacia buffer[] del llamador.
     @unsafe
-    func read_buffer(target: buffer[], target_length: Len_t, source_start: usize, count: usize) bool:
-        if not self.active || count > target_length:
+    func read_buffer(target: buffer[], source_start: usize, count: usize) bool:
+        ; EN : Copies a mapped span to a caller-owned buffer[].
+        ;
+        ; ES : Copia un segmento mapeado hacia buffer[] del llamador.
+        if not self.active || count > target.<len>:
             return false
         if source_start > self.length || count > self.length - source_start:
             return false
@@ -193,11 +200,12 @@ public class Mapping:
             i += 1
         return true
 
-    ; EN: Copies a caller-owned buffer[] into the mapped region.
-    ; ES: Copia buffer[] del llamador hacia la region mapeada.
     @unsafe
-    func write_buffer(source: buffer[], source_length: Len_t, destination_start: usize, count: usize) bool:
-        if not self.active || not self.writable || count > source_length:
+    func write_buffer(source: buffer[], destination_start: usize, count: usize) bool:
+        ; EN : Copies a caller-owned buffer[] into the mapped region.
+        ;
+        ; ES : Copia buffer[] del llamador hacia la region mapeada.
+        if not self.active || not self.writable || count > source.<len>:
             return false
         if destination_start > self.length || count > self.length - destination_start:
             return false
@@ -209,18 +217,20 @@ public class Mapping:
             i += 1
         return true
 
-    ; EN: Borrows the raw pointer address; never access after close().
-    ; ES: Obtiene la direccion prestada; nunca usar despues de close().
     @unsafe
     func raw_address() usize:
+        ; EN : Borrows the raw pointer address; never access after close().
+        ;
+        ; ES : Obtiene la direccion prestada; nunca usar despues de close().
         if not self.active:
             return 0
         return self.address
 
-    ; EN: Switches entire region to read-only protection.
-    ; ES: Cambia la region completa a proteccion de solo lectura.
     @unsafe
     func readonly() bool:
+        ; EN : Switches entire region to read-only protection.
+        ;
+        ; ES : Cambia la region completa a proteccion de solo lectura.
         if not self.active:
             return false
         if not Platform.vm_protect(self.address, self.length, true):
@@ -228,10 +238,11 @@ public class Mapping:
         self.writable = false
         return true
 
-    ; EN: Restores read/write protection for the entire region.
-    ; ES: Restaura proteccion de lectura/escritura de toda la region.
     @unsafe
     func readwrite() bool:
+        ; EN : Restores read/write protection for the entire region.
+        ;
+        ; ES : Restaura proteccion de lectura/escritura de toda la region.
         if not self.active:
             return false
         if not Platform.vm_protect(self.address, self.length, false):
@@ -239,10 +250,11 @@ public class Mapping:
         self.writable = true
         return true
 
-    ; EN: Releases pages; remains open if the OS reports failure.
-    ; ES: Libera las paginas; si el SO falla, conserva el estado.
     @unsafe
     func close() bool:
+        ; EN : Releases pages; remains open if the OS reports failure.
+        ;
+        ; ES : Libera las paginas; si el SO falla, conserva el estado.
         if not self.active:
             return true
         released: bool = false
@@ -270,19 +282,17 @@ public class Mapping:
         return
 
 
-; EN: Operates on a Mapping stored inside another aggregate without copying it.
-; The pointer form preserves the live mapping resource and its ownership.
-;
-; ES: Opera sobre un Mapping almacenado dentro de otro agregado sin copiarlo.
-; La forma por puntero conserva el recurso vivo y su propiedad.
 @unsafe
 public func open_file_at(
     mapping *: Mapping,
     path: char[],
-    path_length: Len_t,
-    path_size: Size_t,
     byte_count: usize
 ) bool:
+    ; EN : Operates on a Mapping stored inside another aggregate without copying it.
+    ; The pointer form preserves the live mapping resource and its ownership.
+    ;
+    ; ES : Opera sobre un Mapping almacenado dentro de otro agregado sin copiarlo.
+    ; La forma por puntero conserva el recurso vivo y su propiedad.
     return (mapping).open_file(path, byte_count)
 
 @unsafe

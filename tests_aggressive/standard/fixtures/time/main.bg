@@ -1,0 +1,40 @@
+#if OS, "windows"
+clause System "windows"
+#else
+clause System "linux"
+#endif
+clause Arch "amd"
+library time as Time
+
+@unsafe
+func main() int32:
+    ; EN : Checks UTC conversion, leap dates, formatting limits and native clocks.
+    ;
+    ; ES : Comprueba conversión UTC, bisiestos, límites de formato y relojes nativos.
+    epoch: Time.DateTime = Time.from_unix_seconds(0)
+    if epoch.year != 1970 || epoch.month != 1 || epoch.day != 1 || epoch.day_of_week != 4:
+        return 1
+    previous: Time.DateTime = Time.from_unix_seconds(-1)
+    if previous.year != 1969 || previous.month != 12 || previous.day != 31 || previous.second != 59:
+        return 2
+    if not Time.is_leap_year(2000) || Time.is_leap_year(1900) || Time.days_in_month(2024, 2) != 29:
+        return 3
+    formatted: char[21]
+    if Time.format_iso8601(epoch, formatted) != 20:
+        return 4
+    one: char = "1"
+    zulu: char = "Z"
+    zero: char = "\0"
+    if formatted[0] != one || formatted[19] != zulu || formatted[20] != zero:
+        return 5
+    tiny: char[3]
+    if Time.format_iso8601(epoch, tiny) != 0:
+        return 6
+    duration: Time.Duration = Time.duration_from_millis(1500)
+    if Time.duration_as_micros(duration) != 1500000:
+        return 7
+    start: int64 = Time.ticks()
+    Time.sleep_ms(1)
+    if Time.frequency() <= 0 || Time.ticks() < start || Time.now() <= 0:
+        return 8
+    return 0

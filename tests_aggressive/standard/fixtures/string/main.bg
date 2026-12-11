@@ -1,0 +1,63 @@
+#if OS, "windows"
+clause System "windows"
+#else
+clause System "linux"
+#endif
+clause Arch "amd"
+library string as Strings
+import { String } from Strings
+
+private mold TestCharacterByte:
+    character: char
+    numeric: uint8
+
+@unsafe
+func main() int32:
+    value: String = String()
+    initial: char[16] = "Aé文"
+    if not value.append(initial):
+        return 1
+    if value.byte_len() != 6 || value.len() != 3:
+        return 2
+
+    invalid: char[2]
+    invalid_view: TestCharacterByte
+    invalid_view.numeric = 0xFF
+    invalid[0] = invalid_view.character
+    invalid[1] = "\0"
+    if value.append(invalid) || value.byte_len() != 6:
+        return 13
+
+    large: char[48] = "0123456789012345678901234567890123456789"
+    if not value.append(large):
+        return 3
+    if value.byte_len() != 46 || value.len() != 43:
+        return 4
+
+    output: char[64]
+    if not value.copy_to(output):
+        return 5
+    zero_digit: char = "0"
+    nine_digit: char = "9"
+    if output[6] != zero_digit || output[45] != nine_digit:
+        return 6
+    small: char[4]
+    if value.copy_to(small):
+        return 7
+
+    value.clear()
+    if value.byte_len() != 0 || value.len() != 0:
+        return 8
+    terminator: char = "\0"
+    if not value.copy_to(output) || output[0] != terminator:
+        return 9
+
+    if not value.close():
+        return 10
+    if not value.append(initial) || value.len() != 3:
+        return 11
+    if not value.close():
+        return 12
+
+    Del value
+    return 0

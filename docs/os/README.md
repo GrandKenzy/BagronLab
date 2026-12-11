@@ -8,6 +8,10 @@ del target: esas formas permanecen como detalles privados de cada backend.
 
 `File` recibe una ruta NUL-terminada y opciones combinables:
 
+Cada instancia administra un solo archivo. No copies sus campos internos
+para crear otro propietario del mismo handle. `close()` es idempotente y
+`Del` ejecuta la liberación pendiente mediante el destructor.
+
 ```bg
 @unsafe
 func example(path: char[]) int32:

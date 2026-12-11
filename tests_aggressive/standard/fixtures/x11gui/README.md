@@ -18,19 +18,19 @@ solo para enviar mensajes sintéticos a Xvfb.
 
 ```sh
 # Primero instalar desde las fuentes las versiones actuales de linuxbl y x11gui.
-bagron tests/x11gui/smoke.bg -o build/x11-check
-bagron tests/x11gui/click.bg -o build/x11-click
-bagron tests/x11gui/close.bg -o build/x11-close
-bagron tests/x11gui/keyboard.bg -o build/x11-keyboard
-bagron tests/x11gui/keyboard_poll.bg -o build/x11-keyboard-poll
+bagron tests_aggressive/standard/fixtures/x11gui/smoke.bg -o build/x11-check
+bagron tests_aggressive/standard/fixtures/x11gui/click.bg -o build/x11-click
+bagron tests_aggressive/standard/fixtures/x11gui/close.bg -o build/x11-close
+bagron tests_aggressive/standard/fixtures/x11gui/keyboard.bg -o build/x11-keyboard
+bagron tests_aggressive/standard/fixtures/x11gui/keyboard_poll.bg -o build/x11-keyboard-poll
 
 xvfb-run -a ./build/x11-check
 
 # El script corre dentro de la misma sesión Xvfb que el ejecutable.
-xvfb-run -a sh -c './build/x11-click & pid=$!; python3 tests/x11gui/send_event.py --event click; wait $pid'
-xvfb-run -a sh -c './build/x11-close & pid=$!; python3 tests/x11gui/send_event.py --event close --title "Bagron close test"; wait $pid'
-xvfb-run -a sh -c './build/x11-keyboard & pid=$!; python3 tests/x11gui/send_keyboard.py --mode sequence; wait $pid'
-xvfb-run -a sh -c './build/x11-keyboard-poll & pid=$!; python3 tests/x11gui/send_keyboard.py --mode poll; wait $pid'
+xvfb-run -a sh -c './build/x11-click & pid=$!; python3 tests_aggressive/standard/fixtures/x11gui/send_event.py --event click; wait $pid'
+xvfb-run -a sh -c './build/x11-close & pid=$!; python3 tests_aggressive/standard/fixtures/x11gui/send_event.py --event close --title "Bagron close test"; wait $pid'
+xvfb-run -a sh -c './build/x11-keyboard & pid=$!; python3 tests_aggressive/standard/fixtures/x11gui/send_keyboard.py --mode sequence; wait $pid'
+xvfb-run -a sh -c './build/x11-keyboard-poll & pid=$!; python3 tests_aggressive/standard/fixtures/x11gui/send_keyboard.py --mode poll; wait $pid'
 ```
 
 Todas las pruebas deben terminar con código **0**. La primera prueba de

@@ -7,16 +7,17 @@ componente conserva su directorio, `main.bg`, nombre de importación y archivo
 
 ```text
 BagronLab/
-├── io/main.bg       └── io/modules/{error,input,output}.bg
-├── time/main.bg     └── time/modules/time.bg
+├── io/main.bg       └── io/modules/{args,error,input,output}.bg
+├── time/main.bg     └── time/modules/{datetime,duration}.bg
 ├── mmap/main.bg     └── mmap/modules/mmap.bg
-├── mem/main.bg      └── mem/modules/mem.bg
-├── os/main.bg       └── os/modules/os.bg
+├── mem/main.bg      └── mem/modules/{allocators,bytes,mem}.bg
+├── os/main.bg       └── os/modules/{file,filesystem,operations,path,process}.bg
 └── string/main.bg   (API completa: texto, alfabetos y hexadecimal)
 ```
 
-Las cláusulas `System` y `Arch` se declaran únicamente en el `main.bg` de cada
-librería. Los módulos importados heredan ese target y no repiten la selección.
+Las cláusulas `System` y `Arch` seleccionan el target de cada librería.
+Las bibliotecas nativas fijan también `System` en sus módulos para conservar
+sus exports al empaquetarlas desde otro sistema.
 
 Los módulos delegan la comunicación nativa en las librerías canónicas del
 laboratorio:
@@ -31,10 +32,10 @@ ABI nativa:
 
 ```bg
 #if OS, "windows"
-library "windows.lib" as Win
+library windows as Win
 #elif OS, "linux"
-library "linuxbl.lib" as Gnu
-#end
+library linuxbl as Linux
+#endif
 ```
 
 Los módulos consumen esos namespaces. No deben añadir `extern` por módulo para
@@ -57,6 +58,12 @@ bagron package install standard
 ```
 
 El constructor valida todos los componentes antes de actualizar `build/`.
+Usa un compilador con las correcciones de interoperabilidad y paso de arrays
+en constructores de Bagron 0.1.1 en desarrollo. Construye el grupo por separado
+en Windows y Linux: los paquetes condicionales registran el sistema elegido
+al empaquetar. El componente Android conserva su target AArch64/API 35;
+esto no convierte el resto de componentes en paquetes Android.
+
 `package install standard` instala cada archivo por separado en
 `BAGRON_ROOT/libs/`, por ejemplo `string.lib` y `windows.lib`; no los fusiona.
 Usa `bagron package update standard` para actualizar el grupo y

@@ -18,7 +18,7 @@ actualizada (Windows):
 ```sh
 python3 scripts/build_mmap.py
 bagron install --library --v1 mmap --name mmap --version 0.1.0
-bagron tests/mmap/main.bg -o build/test-mmap
+bagron tests_aggressive/standard/fixtures/mmap/main.bg -o build/test-mmap
 ./build/test-mmap
 echo $?
 ```

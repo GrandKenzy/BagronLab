@@ -1,12 +1,17 @@
 ; Regression tests for mem 0.1.0 (run with the installed mem.lib).
 ; The test uses a single return to release every owned buffer.
-clause System "auto"
-clause Arch "auto"
+#if OS, "windows"
+clause System "windows"
+#else
+clause System "linux"
+#endif
+clause Arch "amd"
 library mem as Mem
 import {
     fill, zero, copy, move_within, equal, index_of, count_value, reverse,
     fill_bytes, zero_bytes, copy_bytes, move_bytes, equal_bytes,
-    compare_bytes, index_of_bytes, reverse_bytes, into_buffer, from_buffer
+    compare_bytes, index_of_bytes, reverse_bytes, into_buffer, from_buffer,
+    Malloc, Dealloc
 } from Mem
 
 @unsafe
@@ -82,6 +87,16 @@ func main() int32:
         result = 30
     if not zero(other, 12, 0):
         result = 31
+
+    if Malloc(0) != 0:
+        result = 32
+    if Dealloc(0, 0):
+        result = 35
+    address: usize = Malloc(16)
+    if address == 0:
+        result = 33
+    elif not Dealloc(address, 16):
+        result = 34
 
     Del raw
     Del other

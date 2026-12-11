@@ -1,3 +1,5 @@
+clause System "linux"
+
 ; XLookupString returns a raw Latin-1 byte; expose unsigned numeric value.
 private mold KeyboardByteView:
     character: char
@@ -22,11 +24,12 @@ public class Window:
         self.black_pixel: usize = 0
         self.white_pixel: usize = 0
 
-    ; EN: Opens the default X display and a top-level window; false on failure.
-    ; ES: Abre un display X11 y crea una ventana principal.
     @unsafe
-    func open(title: chain, title_length: Len_t, width: uint32, height: uint32) bool:
-        if self.opened || width == 0 || height == 0 || title_length == 0:
+    func open(title: chain, width: uint32, height: uint32) bool:
+        ; EN : Opens the default X display and a top-level window; false on failure.
+        ;
+        ; ES : Abre un display X11 y crea una ventana principal.
+        if self.opened || width == 0 || height == 0 || title.<len> == 0:
             return false
         display: usize = XNative.XOpenDisplay(Null)
         if display == 0:
@@ -77,11 +80,12 @@ public class Window:
         self.last_character = 0
         return true
 
-    ; EN: Polls one event: 0 for none, 1001 for WM_DELETE_WINDOW.
-    ; Mouse coordinates are refreshed after ButtonPress.
-    ; ES: Consulta eventos; 0 sin eventos, 1001 para solicitud de cierre.
     @unsafe
     func poll() int32:
+        ; EN : Polls one event: 0 for none, 1001 for WM_DELETE_WINDOW.
+        ; Mouse coordinates are refreshed after ButtonPress.
+        ;
+        ; ES : Consulta eventos; 0 sin eventos, 1001 para solicitud de cierre.
         if not self.opened:
             return -1
         coords: int32[2]
@@ -101,10 +105,11 @@ public class Window:
         return event_kind
 
 
-    ; EN: Blocks until an X11 event arrives; use for efficient UI event loops.
-    ; ES: Espera el siguiente evento sin sondeo activo de CPU.
     @unsafe
     func wait() int32:
+        ; EN : Blocks until an X11 event arrives; use for efficient UI event loops.
+        ;
+        ; ES : Espera el siguiente evento sin sondeo activo de CPU.
         if not self.opened:
             return -1
         coords: int32[2]
@@ -123,10 +128,11 @@ public class Window:
             self.last_character = character_view.numeric
         return event_kind
 
-    ; EN: Releases graphics context, window and display. Idempotent if closed.
-    ; ES: Libera contexto de dibujo, ventana y conexión X11.
     @unsafe
     func close() bool:
+        ; EN : Releases graphics context, window and display. Idempotent if closed.
+        ;
+        ; ES : Libera contexto de dibujo, ventana y conexión X11.
         if not self.opened:
             return true
         XNative.XFreeGC(self.display_id, self.gc_id)

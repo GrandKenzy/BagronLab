@@ -1,5 +1,21 @@
 # Changelog 1.2.0
 
+## Standard library migration
+
+- Migrate `hashlib`, `io`, `math`, `mem`, `mmap`, `os`, `string`, `time` and
+  `x11gui` to current Bagron declarations and compiler members. Array callers
+  continue to pass their data directly, without length/size metadata arguments.
+- Build the complete `standard` suite with a shared version and dependencies
+  built before their consumers. Use a compiler containing the library
+  interoperability and constructor array-forwarding corrections from
+  Bagron 0.1.1 development.
+- `os.close_file(handle)` on Windows consumes the opaque handle; do not reuse
+  it after closing. The `File.close()` class method remains idempotent.
+- Standard output uses the current Windows stdout endpoint after redirection.
+- Standard input/output preserve the process-owned lifetime of Windows
+  standard handles under strict ownership checks.
+- Linux `write` accepts a read-only source pointer.
+
 ## Windows
 
 - The `windows` library now provides the Windows GUI window, event-loop,

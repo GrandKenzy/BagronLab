@@ -6,20 +6,18 @@
 ; File posee un recurso nativo. Llama a close() explícitamente o deja que
 ; __deletion__() lo libere al terminar su vida útil.
 
-; EN: Validates a non-empty NUL-terminated path buffer.
-; ES: Valida un buffer de ruta no vacío terminado en NUL.
-;
 @unsafe
 private func valid_file_path(
-    path: char[],
-    length: Len_t,
-    size: Size_t
+    path: char[]
 ) bool:
-    if size != 1 || length < 2:
+    ; EN : Validates a non-empty NUL-terminated path buffer.
+    ;
+    ; ES : Valida un buffer de ruta no vacío terminado en NUL.
+    if path.<size> != 1 || path.<len> < 2:
         return false
 
     index: usize = 0
-    while index < length:
+    while index < path.<len>:
         if path[index] == 0:
             return index > 0
         index += 1
@@ -87,23 +85,21 @@ private func invalid_file_handle() HANDLE:
         Null
     )
 
-; EN: Accepts only valid disk handles, excluding console and invalid handles.
-; ES: Acepta solo handles de disco válidos, excluyendo consola y handles inválidos.
-;
 @unsafe
 private func valid_file_handle(handle: HANDLE) bool:
+    ; EN : Accepts only valid disk handles, excluding console and invalid handles.
+    ;
+    ; ES : Acepta solo handles de disco válidos, excluyendo consola y handles inválidos.
     return Win.GetFileType(handle) == FileTypeDisk
 
-; EN: Translates portable File options to the native Windows CreateFile ABI.
-; ES: Traduce las opciones portátiles de File a la ABI nativa CreateFile de Windows.
-;
 @unsafe
 private func create_file(
     path: char[],
-    length: Len_t,
-    size: Size_t,
     options: uint32
 ) HANDLE:
+    ; EN : Translates portable File options to the native Windows CreateFile ABI.
+    ;
+    ; ES : Traduce las opciones portátiles de File a la ABI nativa CreateFile de Windows.
     read_requested: bool = (options & FileRead) != 0
     write_requested: bool = (options & FileWrite) != 0
     create_requested: bool = (options & FileCreate) != 0
@@ -161,63 +157,53 @@ private func create_file(
         Null
     )
 
-; EN: Removes a file and returns zero on success.
-; ES: Elimina un archivo y devuelve cero si tiene éxito.
-;
 @unsafe
 public func remove_file(
-    path: char[],
-    length: Len_t,
-    size: Size_t
+    path: char[]
 ) int32:
+    ; EN : Removes a file and returns zero on success.
+    ;
+    ; ES : Elimina un archivo y devuelve cero si tiene éxito.
     if not valid_file_path(path):
         return 1
     if Win.DeleteFileA($path[0]) != 0:
         return 0
     return 1
 
-; EN: Renames a file or directory and returns zero on success.
-; ES: Renombra un archivo o directorio y devuelve cero si tiene éxito.
-;
 @unsafe
 public func rename_file(
     source: char[],
-    source_length: Len_t,
-    source_size: Size_t,
-    target: char[],
-    target_length: Len_t,
-    target_size: Size_t
+    target: char[]
 ) int32:
+    ; EN : Renames a file or directory and returns zero on success.
+    ;
+    ; ES : Renombra un archivo o directorio y devuelve cero si tiene éxito.
     if not valid_file_path(source) || not valid_file_path(target):
         return 1
     if Win.MoveFileA($source[0], $target[0]) != 0:
         return 0
     return 1
 
-; EN: Creates a directory and returns zero on success.
-; ES: Crea un directorio y devuelve cero si tiene éxito.
-;
 @unsafe
 public func create_directory(
-    path: char[],
-    length: Len_t,
-    size: Size_t
+    path: char[]
 ) int32:
+    ; EN : Creates a directory and returns zero on success.
+    ;
+    ; ES : Crea un directorio y devuelve cero si tiene éxito.
     if not valid_file_path(path):
         return 1
     if Win.CreateDirectoryA($path[0], Null) != 0:
         return 0
     return 1
 
-; EN: Removes an empty directory and returns zero on success.
-; ES: Elimina un directorio vacío y devuelve cero si tiene éxito.
-;
 @unsafe
 public func remove_directory(
-    path: char[],
-    length: Len_t,
-    size: Size_t
+    path: char[]
 ) int32:
+    ; EN : Removes an empty directory and returns zero on success.
+    ;
+    ; ES : Elimina un directorio vacío y devuelve cero si tiene éxito.
     if not valid_file_path(path):
         return 1
     if Win.RemoveDirectoryA($path[0]) != 0:
@@ -227,60 +213,70 @@ public func remove_directory(
 ; EN: Owns one opened Windows file handle and exposes binary I/O methods.
 ; ES: Posee un handle de archivo Windows abierto y expone I/O binaria.
 ;
+; File owns the lifetime through closed/close/__deletion__.
+; Copying the ABI view does not acquire a second independent native resource.
+private mold FileHandleView:
+    handle: HANDLE
+
+@unsafe
+private func open_file_view(path: char[], options: uint32) FileHandleView:
+    ; EN : Acquires the handle managed by File's idempotent close state.
+    ;
+    ; ES : Adquiere el handle administrado por el estado de cierre idempotente de File.
+    result: FileHandleView
+    result.handle = create_file(path, options)
+    return result
+
 public class File:
 
-    ; EN: Opens a file with portable File options when the File value is constructed.
-    ; ES: Abre un archivo con opciones portátiles de File al construir el valor File.
-    ;
     @unsafe
     func __init__(
         path: char[],
-        length: Len_t,
-        size: Size_t,
         options: uint32
     ) void:
-        self.resource: HANDLE = create_file(path, options)
+        ; EN : Opens a file with portable File options when the File value is constructed.
+        ;
+        ; ES : Abre un archivo con opciones portátiles de File al construir el valor File.
+        self.resource: FileHandleView = open_file_view(path, options)
         self.open_error: int64 = windows_error()
         self.closed: bool = false
         self.close_error: int64 = 0
 
-    ; EN: Reports whether the owned handle is open and refers to a disk file.
-    ; ES: Indica si el handle propio está abierto y refiere a un archivo de disco.
-    ;
     @unsafe
     func is_open() bool:
+        ; EN : Reports whether the owned handle is open and refers to a disk file.
+        ;
+        ; ES : Indica si el handle propio está abierto y refiere a un archivo de disco.
         if self.closed:
             return false
-        return valid_file_handle(self.resource)
+        return valid_file_handle(self.resource.handle)
 
-    ; EN: Returns the portable error code captured during opening, or zero if open.
-    ; ES: Devuelve el código de error portátil capturado al abrir, o cero si está abierto.
-    ;
     @unsafe
     func opening_error() int64:
+        ; EN : Returns the portable error code captured during opening, or zero if open.
+        ;
+        ; ES : Devuelve el código de error portátil capturado al abrir, o cero si está abierto.
         if self.is_open():
             return 0
         return self.open_error
 
-    ; EN: Returns the portable error code captured during closing.
-    ; ES: Devuelve el código de error portátil capturado durante el cierre.
-    ;
     func closing_error() int64:
+        ; EN : Returns the portable error code captured during closing.
+        ;
+        ; ES : Devuelve el código de error portátil capturado durante el cierre.
         return self.close_error
 
-    ; EN: Reads up to count bytes into a caller-owned buffer.
-    ; ES: Lee hasta count bytes en un buffer propiedad del llamador.
-    ;
     @unsafe
     func read_bytes(
         data: byte[],
-        length: Len_t,
-        size: Size_t,
         count: usize,
         actual *: usize
     ) bool:
+        ; EN : Reads up to count bytes into a caller-owned buffer.
+        ;
+        ; ES : Lee hasta count bytes en un buffer propiedad del llamador.
         (actual) = 0
-        if not self.is_open() || size != 1 || count > length || count > MaximumTransfer:
+        if not self.is_open() || data.<size> != 1 || count > data.<len> || count > MaximumTransfer:
             return false
         if count == 0:
             return true
@@ -288,24 +284,22 @@ public class File:
         native_count.portable = count
         native_actual: WindowsCount
         native_actual.portable = 0
-        if Win.ReadFile(self.resource, $data[0], native_count.native, $native_actual.native, Null) == 0:
+        if Win.ReadFile(self.resource.handle, $data[0], native_count.native, $native_actual.native, Null) == 0:
             return false
         (actual) = native_actual.portable
         return true
 
-    ; EN: Writes up to count bytes from a caller-owned buffer.
-    ; ES: Escribe hasta count bytes desde un buffer del llamador.
-    ;
     @unsafe
     func write_bytes(
         data: byte[],
-        length: Len_t,
-        size: Size_t,
         count: usize,
         actual *: usize
     ) bool:
+        ; EN : Writes up to count bytes from a caller-owned buffer.
+        ;
+        ; ES : Escribe hasta count bytes desde un buffer del llamador.
         (actual) = 0
-        if not self.is_open() || size != 1 || count > length || count > MaximumTransfer:
+        if not self.is_open() || data.<size> != 1 || count > data.<len> || count > MaximumTransfer:
             return false
         if count == 0:
             return true
@@ -313,16 +307,16 @@ public class File:
         native_count.portable = count
         native_actual: WindowsCount
         native_actual.portable = 0
-        if Win.WriteFile(self.resource, $data[0], native_count.native, $native_actual.native, Null) == 0:
+        if Win.WriteFile(self.resource.handle, $data[0], native_count.native, $native_actual.native, Null) == 0:
             return false
         (actual) = native_actual.portable
         return true
 
-    ; EN: Moves the file pointer and returns its new absolute position.
-    ; ES: Mueve el puntero del archivo y devuelve su posición absoluta nueva.
-    ;
     @unsafe
     func seek(offset: int64, origin: int32) int64:
+        ; EN : Moves the file pointer and returns its new absolute position.
+        ;
+        ; ES : Mueve el puntero del archivo y devuelve su posición absoluta nueva.
         if not self.is_open():
             return -1
         if origin < FileSeekStart || origin > FileSeekEnd:
@@ -330,81 +324,79 @@ public class File:
         native_origin: WindowsSeekOrigin
         native_origin.portable = origin
         result: int64 = 0
-        if Win.SetFilePointerEx(self.resource, offset, $result, native_origin.native) == 0:
+        if Win.SetFilePointerEx(self.resource.handle, offset, $result, native_origin.native) == 0:
             return -1
         return result
 
-    ; EN: Returns the current file size in bytes.
-    ; ES: Devuelve el tamaño actual del archivo en bytes.
-    ;
     @unsafe
     func size() int64:
+        ; EN : Returns the current file size in bytes.
+        ;
+        ; ES : Devuelve el tamaño actual del archivo en bytes.
         if not self.is_open():
             return -1
         result: int64 = 0
-        if Win.GetFileSizeEx(self.resource, $result) == 0:
+        if Win.GetFileSizeEx(self.resource.handle, $result) == 0:
             return -1
         return result
 
-    ; EN: Flushes buffered file data to the Windows handle.
-    ; ES: Vacía los datos almacenados hacia el handle Windows.
-    ;
     @unsafe
     func flush() bool:
+        ; EN : Flushes buffered file data to the Windows handle.
+        ;
+        ; ES : Vacía los datos almacenados hacia el handle Windows.
         if not self.is_open():
             return false
-        return Win.FlushFileBuffers(self.resource) != 0
+        return Win.FlushFileBuffers(self.resource.handle) != 0
 
-    ; EN: Changes the file length without changing the current file pointer.
-    ; ES: Cambia la longitud sin modificar el puntero actual del archivo.
-    ;
     @unsafe
     func truncate(length: int64) bool:
+        ; EN : Changes the file length without changing the current file pointer.
+        ;
+        ; ES : Cambia la longitud sin modificar el puntero actual del archivo.
         if not self.is_open() || length < 0:
             return false
         current: int64 = 0
-        if Win.SetFilePointerEx(self.resource, 0, $current, Win.FILE_CURRENT) == 0:
+        if Win.SetFilePointerEx(self.resource.handle, 0, $current, Win.FILE_CURRENT) == 0:
             return false
         target: int64 = 0
-        if Win.SetFilePointerEx(self.resource, length, $target, Win.FILE_BEGIN) == 0:
+        if Win.SetFilePointerEx(self.resource.handle, length, $target, Win.FILE_BEGIN) == 0:
             return false
-        if Win.SetEndOfFile(self.resource) == 0:
-            Win.SetFilePointerEx(self.resource, current, $target, Win.FILE_BEGIN)
+        if Win.SetEndOfFile(self.resource.handle) == 0:
+            Win.SetFilePointerEx(self.resource.handle, current, $target, Win.FILE_BEGIN)
             return false
-        Win.SetFilePointerEx(self.resource, current, $target, Win.FILE_BEGIN)
+        Win.SetFilePointerEx(self.resource.handle, current, $target, Win.FILE_BEGIN)
         return true
 
-    ; EN: Flushes file data through the native Windows backend.
-    ; ES: Sincroniza los datos mediante el backend nativo de Windows.
-    ;
     @unsafe
     func sync_data() bool:
+        ; EN : Flushes file data through the native Windows backend.
+        ;
+        ; ES : Sincroniza los datos mediante el backend nativo de Windows.
         return self.flush()
 
-    ; EN: Closes the handle once and records a closing error if needed.
-    ; ES: Cierra el handle una vez y registra el error de cierre si ocurre.
-    ;
     @unsafe
     func close() void:
+        ; EN : Closes the handle once and records a closing error if needed.
+        ;
+        ; ES : Cierra el handle una vez y registra el error de cierre si ocurre.
         if not self.closed:
-            if self.is_open() && Win.CloseHandle(self.resource) == 0:
+            if self.is_open() && Win.CloseHandle(self.resource.handle) == 0:
                 self.close_error = windows_error()
             self.closed = true
         return
 
-    ; EN: Releases the owned handle when the value is deleted.
-    ; ES: Libera el handle propio cuando se elimina el valor.
-    ;
     @unsafe
     func __deletion__() void:
+        ; EN : Releases the owned handle when the value is deleted.
+        ;
+        ; ES : Libera el handle propio cuando se elimina el valor.
         self.close()
         return
 
 @unsafe
 public func open_file(
     path: char[],
-    length: Len_t,
-    size: Size_t,
     options: uint32
 ) HANDLE:
     ; EN: Opens a file through the Windows native implementation.
@@ -475,12 +467,12 @@ public func write_file(handle: HANDLE, data *: const void, count: usize) int64:
     return native_actual.portable
 
 @unsafe
+@consume
 public func close_file(handle: HANDLE) void:
-    ; EN: Closes a Windows file handle.
+    ; EN : Closes and consumes a Windows file handle, including on failure.
     ;
-    ; ES: Cierra un handle de archivo Windows.
-    if valid_file_handle(handle):
-        Win.CloseHandle(handle)
+    ; ES : Cierra y consume un handle de archivo Windows, incluso si falla.
+    Win.CloseHandle(handle)
     return
 
 #elif OS, "linux"
@@ -515,25 +507,23 @@ private struct LinuxStat:
 
 private linux_last_error: int64 = 0
 
-; EN: Stores a negative Linux syscall error as a positive errno value.
-; ES: Guarda como errno positivo un error negativo de syscall Linux.
-;
 @unsafe
 private func remember_error(result: int64) int64:
+    ; EN : Stores a negative Linux syscall error as a positive errno value.
+    ;
+    ; ES : Guarda como errno positivo un error negativo de syscall Linux.
     if result < 0:
         linux_last_error = 0 - result
     return result
 
-; EN: Translates portable File options to raw Linux openat flags.
-; ES: Traduce las opciones portátiles de File a flags raw de openat Linux.
-;
 @unsafe
 private func create_file(
     path: char[],
-    length: Len_t,
-    size: Size_t,
     options: uint32
 ) int64:
+    ; EN : Translates portable File options to raw Linux openat flags.
+    ;
+    ; ES : Traduce las opciones portátiles de File a flags raw de openat Linux.
     read_requested: bool = (options & FileRead) != 0
     write_requested: bool = (options & FileWrite) != 0
     create_requested: bool = (options & FileCreate) != 0
@@ -571,33 +561,27 @@ private func create_file(
         return remember_error(Gnu.openat(Gnu.AT_FDCWD, $invalid[0], open_flags, DefaultFileMode))
     return remember_error(Gnu.openat(Gnu.AT_FDCWD, $path[0], open_flags, DefaultFileMode))
 
-; EN: Removes a file and returns zero on success.
-; ES: Elimina un archivo y devuelve cero si tiene éxito.
-;
 @unsafe
 public func remove_file(
-    path: char[],
-    length: Len_t,
-    size: Size_t
+    path: char[]
 ) int32:
+    ; EN : Removes a file and returns zero on success.
+    ;
+    ; ES : Elimina un archivo y devuelve cero si tiene éxito.
     if not valid_file_path(path):
         return 1
     if remember_error(Gnu.unlinkat(Gnu.AT_FDCWD, $path[0], 0)) == 0:
         return 0
     return 1
 
-; EN: Renames a file or directory and returns zero on success.
-; ES: Renombra un archivo o directorio y devuelve cero si tiene éxito.
-;
 @unsafe
 public func rename_file(
     source: char[],
-    source_length: Len_t,
-    source_size: Size_t,
-    target: char[],
-    target_length: Len_t,
-    target_size: Size_t
+    target: char[]
 ) int32:
+    ; EN : Renames a file or directory and returns zero on success.
+    ;
+    ; ES : Renombra un archivo o directorio y devuelve cero si tiene éxito.
     if not valid_file_path(source) || not valid_file_path(target):
         return 1
     if remember_error(Gnu.renameat2(
@@ -610,15 +594,13 @@ public func rename_file(
         return 0
     return 1
 
-; EN: Creates a directory with the standard user read/write/execute mode.
-; ES: Crea un directorio con permisos estándar de lectura/escritura/ejecución.
-;
 @unsafe
 public func create_directory(
-    path: char[],
-    length: Len_t,
-    size: Size_t
+    path: char[]
 ) int32:
+    ; EN : Creates a directory with the standard user read/write/execute mode.
+    ;
+    ; ES : Crea un directorio con permisos estándar de lectura/escritura/ejecución.
     if not valid_file_path(path):
         return 1
     if remember_error(Gnu.mkdirat(
@@ -629,15 +611,13 @@ public func create_directory(
         return 0
     return 1
 
-; EN: Removes an empty directory and returns zero on success.
-; ES: Elimina un directorio vacío y devuelve cero si tiene éxito.
-;
 @unsafe
 public func remove_directory(
-    path: char[],
-    length: Len_t,
-    size: Size_t
+    path: char[]
 ) int32:
+    ; EN : Removes an empty directory and returns zero on success.
+    ;
+    ; ES : Elimina un directorio vacío y devuelve cero si tiene éxito.
     if not valid_file_path(path):
         return 1
     if remember_error(Gnu.unlinkat(Gnu.AT_FDCWD, $path[0], Gnu.AT_REMOVEDIR)) == 0:
@@ -649,56 +629,52 @@ public func remove_directory(
 ;
 public class File:
 
-    ; EN: Opens a file with portable File options when the File value is constructed.
-    ; ES: Abre un archivo con opciones portátiles de File al construir el valor File.
-    ;
     @unsafe
     func __init__(
         path: char[],
-        length: Len_t,
-        size: Size_t,
         options: uint32
     ) void:
+        ; EN : Opens a file with portable File options when the File value is constructed.
+        ;
+        ; ES : Abre un archivo con opciones portátiles de File al construir el valor File.
         self.resource: int64 = create_file(path, options)
         self.open_error: int64 = linux_last_error
         self.closed: bool = false
         self.close_error: int64 = 0
 
-    ; EN: Reports whether the owned descriptor is open.
-    ; ES: Indica si el descriptor propio está abierto.
-    ;
     func is_open() bool:
+        ; EN : Reports whether the owned descriptor is open.
+        ;
+        ; ES : Indica si el descriptor propio está abierto.
         if self.closed:
             return false
         return self.resource >= 0
 
-    ; EN: Returns the raw positive errno captured during opening.
-    ; ES: Devuelve el errno positivo crudo capturado al abrir.
-    ;
     func opening_error() int64:
+        ; EN : Returns the raw positive errno captured during opening.
+        ;
+        ; ES : Devuelve el errno positivo crudo capturado al abrir.
         if self.is_open():
             return 0
         return self.open_error
 
-    ; EN: Returns the raw positive errno captured during closing.
-    ; ES: Devuelve el errno positivo crudo capturado durante el cierre.
-    ;
     func closing_error() int64:
+        ; EN : Returns the raw positive errno captured during closing.
+        ;
+        ; ES : Devuelve el errno positivo crudo capturado durante el cierre.
         return self.close_error
 
-    ; EN: Reads up to count bytes into a caller-owned buffer.
-    ; ES: Lee hasta count bytes en un buffer propiedad del llamador.
-    ;
     @unsafe
     func read_bytes(
         data: byte[],
-        length: Len_t,
-        size: Size_t,
         count: usize,
         actual *: usize
     ) bool:
+        ; EN : Reads up to count bytes into a caller-owned buffer.
+        ;
+        ; ES : Lee hasta count bytes en un buffer propiedad del llamador.
         (actual) = 0
-        if not self.is_open() || size != 1 || count > length:
+        if not self.is_open() || data.<size> != 1 || count > data.<len>:
             return false
         if count == 0:
             return true
@@ -709,19 +685,17 @@ public class File:
         (actual) = result.portable
         return true
 
-    ; EN: Writes up to count bytes from a caller-owned buffer.
-    ; ES: Escribe hasta count bytes desde un buffer del llamador.
-    ;
     @unsafe
     func write_bytes(
         data: byte[],
-        length: Len_t,
-        size: Size_t,
         count: usize,
         actual *: usize
     ) bool:
+        ; EN : Writes up to count bytes from a caller-owned buffer.
+        ;
+        ; ES : Escribe hasta count bytes desde un buffer del llamador.
         (actual) = 0
-        if not self.is_open() || size != 1 || count > length:
+        if not self.is_open() || data.<size> != 1 || count > data.<len>:
             return false
         if count == 0:
             return true
@@ -732,25 +706,24 @@ public class File:
         (actual) = result.portable
         return true
 
-    ; EN: Moves the file offset and returns its new absolute position.
-    ; ES: Mueve el offset del archivo y devuelve su posición absoluta nueva.
-    ;
     @unsafe
     func seek(offset: int64, origin: int32) int64:
+        ; EN : Moves the file offset and returns its new absolute position.
+        ;
+        ; ES : Mueve el offset del archivo y devuelve su posición absoluta nueva.
         if not self.is_open():
             return -1
         if origin < FileSeekStart || origin > FileSeekEnd:
             return -1
         return remember_error(Gnu.lseek(self.resource, offset, origin))
 
-    ; EN: Returns the size in bytes without changing the descriptor offset.
-    ; Uses the Linux x86_64 fstat layout owned by this module.
-    ;
-    ; ES: Devuelve el tamaño en bytes sin cambiar el offset del descriptor.
-    ; Usa el layout fstat de Linux x86_64 que posee este módulo.
-    ;
     @unsafe
     func size() int64:
+        ; EN : Returns the size in bytes without changing the descriptor offset.
+        ; Uses the Linux x86_64 fstat layout owned by this module.
+        ;
+        ; ES : Devuelve el tamaño en bytes sin cambiar el offset del descriptor.
+        ; Usa el layout fstat de Linux x86_64 que posee este módulo.
         if not self.is_open():
             return -1
 
@@ -759,55 +732,53 @@ public class File:
             return -1
         return metadata.byte_size
 
-    ; EN: Flushes file data and metadata through fsync.
-    ; ES: Sincroniza datos y metadatos mediante fsync.
-    ;
     @unsafe
     func flush() bool:
+        ; EN : Flushes file data and metadata through fsync.
+        ;
+        ; ES : Sincroniza datos y metadatos mediante fsync.
         if not self.is_open():
             return false
         return remember_error(Gnu.fsync(self.resource)) == 0
 
-    ; EN: Changes the file length through the Linux ftruncate syscall.
-    ; ES: Cambia la longitud mediante el syscall Linux ftruncate.
-    ;
     @unsafe
     func truncate(length: int64) bool:
+        ; EN : Changes the file length through the Linux ftruncate syscall.
+        ;
+        ; ES : Cambia la longitud mediante el syscall Linux ftruncate.
         if not self.is_open() || length < 0:
             return false
         return remember_error(Gnu.ftruncate(self.resource, length)) == 0
 
-    ; EN: Flushes file data through Linux fsync.
-    ; ES: Sincroniza los datos mediante fsync de Linux.
-    ;
     @unsafe
     func sync_data() bool:
+        ; EN : Flushes file data through Linux fsync.
+        ;
+        ; ES : Sincroniza los datos mediante fsync de Linux.
         return self.flush()
 
-    ; EN: Closes the descriptor once and records a closing error if needed.
-    ; ES: Cierra el descriptor una vez y registra el error si ocurre.
-    ;
     @unsafe
     func close() void:
+        ; EN : Closes the descriptor once and records a closing error if needed.
+        ;
+        ; ES : Cierra el descriptor una vez y registra el error si ocurre.
         if not self.closed:
             if self.resource >= 0 && remember_error(Gnu.close(self.resource)) != 0:
                 self.close_error = linux_last_error
             self.closed = true
         return
 
-    ; EN: Releases the owned descriptor when the value is deleted.
-    ; ES: Libera el descriptor propio cuando se elimina el valor.
-    ;
     @unsafe
     func __deletion__() void:
+        ; EN : Releases the owned descriptor when the value is deleted.
+        ;
+        ; ES : Libera el descriptor propio cuando se elimina el valor.
         self.close()
         return
 
 @unsafe
 public func open_file(
     path: char[],
-    length: Len_t,
-    size: Size_t,
     options: uint32
 ) int64:
     ; EN: Opens a file through the Linux native implementation.
@@ -876,11 +847,11 @@ public func close_file(handle: int64) void:
 
 #else
 
-; EN: Keeps the portable file API available on unsupported targets without native I/O.
-; ES: Mantiene disponible la API portátil de archivos en targets sin I/O nativo.
-;
 @unsafe
-public func remove_file(path: char[], length: Len_t, size: Size_t) int32:
+public func remove_file(path: char[]) int32:
+    ; EN : Keeps the portable file API available on unsupported targets without native I/O.
+    ;
+    ; ES : Mantiene disponible la API portátil de archivos en targets sin I/O nativo.
     ; EN: Reports failure because this target has no filesystem backend.
     ;
     ; ES: Reporta fallo porque este target no tiene backend de filesystem.
@@ -889,11 +860,7 @@ public func remove_file(path: char[], length: Len_t, size: Size_t) int32:
 @unsafe
 public func rename_file(
     source: char[],
-    source_length: Len_t,
-    source_size: Size_t,
-    target: char[],
-    target_length: Len_t,
-    target_size: Size_t
+    target: char[]
 ) int32:
     ; EN: Reports failure because this target has no filesystem backend.
     ;
@@ -901,25 +868,25 @@ public func rename_file(
     return 1
 
 @unsafe
-public func create_directory(path: char[], length: Len_t, size: Size_t) int32:
+public func create_directory(path: char[]) int32:
     ; EN: Reports failure because this target has no filesystem backend.
     ;
     ; ES: Reporta fallo porque este target no tiene backend de filesystem.
     return 1
 
 @unsafe
-public func remove_directory(path: char[], length: Len_t, size: Size_t) int32:
+public func remove_directory(path: char[]) int32:
     ; EN: Reports failure because this target has no filesystem backend.
     ;
     ; ES: Reporta fallo porque este target no tiene backend de filesystem.
     return 1
 
 public class File:
-    ; EN: Keeps the portable File method set on unsupported targets.
-    ; ES: Conserva el conjunto de métodos portátil de File en targets no compatibles.
-    ;
     @unsafe
-    func __init__(path: char[], length: Len_t, size: Size_t, options: uint32) void:
+    func __init__(path: char[], options: uint32) void:
+        ; EN : Keeps the portable File method set on unsupported targets.
+        ;
+        ; ES : Conserva el conjunto de métodos portátil de File en targets no compatibles.
         ; EN: Initializes a closed placeholder because native I/O is unavailable.
         ;
         ; ES: Inicializa un marcador cerrado porque no hay I/O nativo disponible.
@@ -947,7 +914,7 @@ public class File:
         return self.close_error
 
     @unsafe
-    func read_bytes(data: byte[], length: Len_t, size: Size_t, count: usize, actual *: usize) bool:
+    func read_bytes(data: byte[], count: usize, actual *: usize) bool:
         ; EN: Reports failure and writes no bytes on unsupported targets.
         ;
         ; ES: Reporta fallo y no escribe bytes en targets no compatibles.
@@ -955,7 +922,7 @@ public class File:
         return false
 
     @unsafe
-    func write_bytes(data: byte[], length: Len_t, size: Size_t, count: usize, actual *: usize) bool:
+    func write_bytes(data: byte[], count: usize, actual *: usize) bool:
         ; EN: Reports failure and writes no bytes on unsupported targets.
         ;
         ; ES: Reporta fallo y no escribe bytes en targets no compatibles.
@@ -1013,4 +980,4 @@ public class File:
         self.close()
         return
 
-#end
+#endif

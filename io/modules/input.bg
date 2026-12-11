@@ -4,22 +4,26 @@
 private mold InputWin32Count:
     native: uint32
     portable: usize
-#end
 
-; EN : Reads one line from stdin into caller-owned storage.
-; The result excludes the trailing CR/LF pair and reserves one byte for NUL.
-;
-; ES : Lee una línea desde stdin en almacenamiento propiedad del llamador.
-; El resultado excluye el par CR/LF final y reserva un byte para NUL.
-;
+; Standard streams belong to the process; this view does not own the handle.
+private mold InputBorrowedHandle:
+    value: HANDLE
+#endif
+
 @unsafe
-public func input(target: buffer[], length: Len_t) uint32:
-    if length == 0:
+public func input(target: buffer[]) uint32:
+    ; EN : Reads one line from stdin into caller-owned storage.
+    ; The result excludes the trailing CR/LF pair and reserves one byte for NUL.
+    ;
+    ; ES : Lee una línea desde stdin en almacenamiento propiedad del llamador.
+    ; El resultado excluye el par CR/LF final y reserva un byte para NUL.
+    if target.<len> == 0:
         return 0
 
 #if OS, "windows"
-    stdin_handle: HANDLE = Win.GetStdHandle(Win.STD_INPUT_HANDLE)
-    bytes_to_read: usize = length
+    stdin_handle: InputBorrowedHandle
+    stdin_handle.value = Win.GetStdHandle(Win.STD_INPUT_HANDLE)
+    bytes_to_read: usize = target.<len>
     bytes_to_read -= 1
     if bytes_to_read > 4095:
         bytes_to_read = 4095
@@ -29,7 +33,7 @@ public func input(target: buffer[], length: Len_t) uint32:
     native_count.portable = bytes_to_read
     bytes_read: uint32 = 0
     result: int32 = Win.ReadFile(
-        stdin_handle,
+        stdin_handle.value,
         $staging[0],
         native_count.native,
         $bytes_read,
@@ -50,7 +54,7 @@ public func input(target: buffer[], length: Len_t) uint32:
     target[index] = 0
     return bytes_read
 #elif OS, "linux"
-    bytes_to_read: usize = length
+    bytes_to_read: usize = target.<len>
     bytes_to_read -= 1
     if bytes_to_read > 4095:
         bytes_to_read = 4095
@@ -86,7 +90,7 @@ public func input(target: buffer[], length: Len_t) uint32:
     target[index] = 0
     return bytes_read
 #elif OS, "android"
-    bytes_to_read: usize = length
+    bytes_to_read: usize = target.<len>
     bytes_to_read -= 1
     if bytes_to_read > 4095:
         bytes_to_read = 4095
@@ -120,4 +124,4 @@ public func input(target: buffer[], length: Len_t) uint32:
 #else
     target[0] = 0
     return 0
-#end
+#endif

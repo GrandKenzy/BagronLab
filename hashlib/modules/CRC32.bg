@@ -51,9 +51,7 @@ public class CRC32:
         return
 
     func update(
-        data: byte[],
-        length: Len_t,
-        element_size: Size_t
+        data: byte[]
     ) void:
         ; EN : Incorporates all bytes from a mutable byte array.
         ; The compiler supplies length and element_size for the array argument.
@@ -62,7 +60,7 @@ public class CRC32:
         ; El compilador suministra length y element_size para el argumento array.
         i: usize = 0
 
-        while i < length:
+        while i < data.<len>:
             self.update_byte(data[i])
             i += 1
 
@@ -84,9 +82,7 @@ public class CRC32:
 
 
 public func crc32(
-    data: byte[],
-    length: Len_t,
-    element_size: Size_t
+    data: byte[]
 ) uint32:
     ; EN : Computes the CRC-32/ISO-HDLC checksum of a byte array.
     ; The empty input produces zero, as required by the standard parameters.

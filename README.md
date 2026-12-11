@@ -26,7 +26,7 @@ remain outside it.
 
 | Directory | Responsibility |
 | --- | --- |
-| `linuxbl/` | Linux x86_64 raw syscalls and shared Linux constants. It is not libc and does not expose C wrappers. |
+| `linuxbl/` | Linux x86_64 raw syscalls and shared Linux constants, with optional native environment, DNS, curl and X11 modules. |
 | `windows/` | Native Microsoft x64 ABI modules plus Windows GUI helpers: `kernel32`, `user32`, `gdi32`, `comctl32`, sockets, and more. |
 | `androidlib/` | Native Android ABI layer reserved for Android-specific runtime operations. |
 | `os/` | Cross-platform file and path operations built on `linuxbl` and `windows`. |
@@ -72,9 +72,10 @@ package declarations and cryptographic manifests under `discentra_central/`:
 - `discentra_central/manifest.toml`: Integrity metadata for the distribution archive.
 
 > [!NOTE]
-> The migrated `linuxbl`, `windows` and `androidlib` sources use Bagron 0.1.x.
-> Other library sources still need separate migration before rebuilding the
-> complete standard suite. Author attribution remains "Discentra Community".
+> All twelve components use the current Bagron compiler-member and explicit
+> ABI syntax. Use a compiler with the shared-native-declaration, module import
+> and constructor array-forwarding fixes from development version 0.1.1. Author attribution remains
+> "Discentra Community".
 
 ## Library packages
 
@@ -119,6 +120,21 @@ The Central package `standard` contains these independent components:
 Its distribution archive is only a transport envelope; after installation,
 each component remains a separate `.lib` file with its own import name.
 `types/`, `net/`, and `Brixel/` are not members of this group.
+
+Build on the intended Windows or Linux host: conditional source packages
+record that host's selected target. Android's native component retains its
+explicit AArch64/API 35 target. A suite built for Windows is not a Linux
+or Android build of every portable component.
+
+## Integration tests
+
+Run `python -m unittest discover -s tests_aggressive/standard -v` to rebuild
+the suite in isolation and execute its native contracts. Run
+`python -m unittest discover -s tests_aggressive/platform_libraries -v`
+for the native platform boundaries and the Android ELF check. The detailed
+requirements and coverage are in `tests_aggressive/standard/README.md`.
+Native fixtures are outside `tests/`; ordinary unittest discovery there
+does not build executables or start graphical applications.
 
 
 ## API documentation and VSIX support
@@ -174,7 +190,7 @@ microbenchmark was moved to `mem/benchmarks/`.
 Use `python scripts/build_standard.py` to build every component with the shared
 version and create `build/standard.bgsuite`. Component helper scripts build one
 individual `.lib` using that same version; they do not update Central metadata.
-See `docs/mem/README.md` and `tests/mem/README.md` for contracts and tests.
+See `docs/mem/README.md` and `tests_aggressive/standard/fixtures/mem/README.md` for contracts and tests.
 
 ## mmap library (0.1.0)
 
@@ -188,7 +204,7 @@ The native helpers live in the respective platform libraries, not in `mmap`.
 The Linux AMD64 runtime passed the regression suite, and the Windows x64
 package and regression executable now pass on the native host.
 The unified build writes `build/mmap.lib` with the other components.
-See `docs/mmap/README.md` and `tests/mmap/README.md`.
+See `docs/mmap/README.md` and `tests_aggressive/standard/fixtures/mmap/README.md`.
 
 ## Windows GUI helpers
 
@@ -211,7 +227,7 @@ to the Windows GUI helpers exported by `windows` on Windows x64. It uses
 The backend opens X11 windows, renders basic shapes and text, handles mouse
 clicks and WM_DELETE_WINDOW, and provides blocking or non-blocking event loops.
 It was compiled and tested under Xvfb with Bagron 1.1.4 and the local PIC
-workaround. See `docs/x11gui/README.md` and `tests/x11gui/`.
+workaround. See `docs/x11gui/README.md` and `tests_aggressive/standard/fixtures/x11gui/`.
 
 `guilib` remains reserved for the future platform-neutral facade. Native
 Wayland support is **not** implemented yet. `linuxbl` and `x11gui` remain independent `.lib` components in the
@@ -225,7 +241,7 @@ Latin-1 byte of `XLookupString`. The `keyboard.bg` module defines special
 keys and Shift/Ctrl/Mod1 helpers. The existing window, pointer and drawing
 interfaces are preserved.
 
-See `docs/x11gui/README.md` and `tests/x11gui/README.md`. Tested with
+See `docs/x11gui/README.md` and `tests_aggressive/standard/fixtures/x11gui/README.md`. Tested with
 Bagron 1.1.4 on Linux AMD64 under Xvfb, including two keyboard integration
 tests and the previous graphical regressions. Native Wayland and Unicode text
 input remain future work.
@@ -238,5 +254,5 @@ domain-checked wrappers for legacy functions. The existing API was
 preserved; `usqrt` now handles the maximum uint64 boundary safely.
 
 Build with `python scripts/build_math.py`, or build the complete group with
-`python scripts/build_standard.py`. Run the Bagron tests in `tests/math/`.
+`python scripts/build_standard.py`. Run the Bagron tests in `tests_aggressive/standard/fixtures/math/`.
 See `docs/math/README.md` for API details, limitations and compatibility.

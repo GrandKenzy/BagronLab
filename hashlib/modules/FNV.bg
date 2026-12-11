@@ -9,9 +9,7 @@ public FNV1A64_PRIME: const uint64 = 1099511628211
 
 @unsafe
 public func fnv1a32(
-    data: byte[],
-    length: Len_t,
-    element_size: Size_t
+    data: byte[]
 ) uint32:
     ; EN : Computes the 32-bit FNV-1a hash of a byte array.
     ; This hash is non-cryptographic and intended for fast indexing and lookup.
@@ -20,7 +18,7 @@ public func fnv1a32(
     ; No es criptografico; sirve para indexacion y busqueda rapidas.
     hash: uint32 = FNV1A32_OFFSET
     index: usize = 0
-    while index < length:
+    while index < data.<len>:
         view: FNVByteView
         view.raw = data[index]
         hash = (hash ^ view.numeric) * FNV1A32_PRIME
@@ -29,9 +27,7 @@ public func fnv1a32(
 
 @unsafe
 public func fnv1a64(
-    data: byte[],
-    length: Len_t,
-    element_size: Size_t
+    data: byte[]
 ) uint64:
     ; EN : Computes the 64-bit FNV-1a hash of a byte array.
     ; This hash is non-cryptographic and intended for fast indexing and lookup.
@@ -40,7 +36,7 @@ public func fnv1a64(
     ; No es criptografico; sirve para indexacion y busqueda rapidas.
     hash: uint64 = FNV1A64_OFFSET
     index: usize = 0
-    while index < length:
+    while index < data.<len>:
         view: FNVByteView
         view.raw = data[index]
         hash = (hash ^ view.numeric) * FNV1A64_PRIME

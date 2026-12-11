@@ -9,11 +9,11 @@ python3 scripts/build_math.py
 bagron verify build/math.lib
 
 # Instalar math.lib en las libs del compilador.
-bagron tests/math/main.bg -o build/math-check
+bagron tests_aggressive/standard/fixtures/math/main.bg -o build/math-check
 ./build/math-check
 echo $?
 
-bagron tests/math/numeric.bg -o build/math-numeric
+bagron tests_aggressive/standard/fixtures/math/numeric.bg -o build/math-numeric
 ./build/math-numeric
 echo $?
 ```

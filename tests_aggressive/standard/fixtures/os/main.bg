@@ -1,0 +1,45 @@
+#if OS, "windows"
+clause System "windows"
+#else
+clause System "linux"
+#endif
+clause Arch "amd"
+library os as OS
+import { File } from OS
+
+@unsafe
+func main() int32:
+    ; EN : Round-trips a binary file in the runner's private working directory.
+    ;
+    ; ES : Escribe y lee un archivo binario en el directorio privado de la prueba.
+    file_path: char[32] = "standard-test.bin"
+    stream: File = File(file_path, OS.FileReadWrite | OS.FileCreate | OS.FileTruncate)
+    if not stream.is_open():
+        Del stream
+        return 1
+    source: byte[4] = {0, 127, 128, 255}
+    actual: usize = 0
+    if not stream.write_bytes(source, 4, $actual) || actual != 4:
+        Del stream
+        return 2
+    if stream.size() != 4 || stream.seek(0, OS.FileSeekStart) != 0:
+        Del stream
+        return 3
+    result: byte[4]
+    if not stream.read_bytes(result, 4, $actual) || actual != 4:
+        Del stream
+        return 4
+    if result[0] != 0 || result[1] != 127 || result[2] != 128 || result[3] != 255:
+        Del stream
+        return 5
+    stream.close()
+    stream.close()
+    Del stream
+    info: OS.FileInfo = OS.stat(file_path)
+    if info.kind != OS.FileKindFile || info.size != 4 || not OS.exists(file_path):
+        return 6
+    if OS.suffix(file_path) != 13:
+        return 7
+    if OS.remove_file(file_path) != 0 || OS.exists(file_path):
+        return 8
+    return 0

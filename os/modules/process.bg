@@ -4,18 +4,14 @@
 @unsafe
 private func copy_literal(
     source: char[],
-    source_length: Len_t,
-    source_size: Size_t,
     target: char[],
-    target_length: Len_t,
-    target_size: Size_t,
     capacity: usize,
     actual *: usize
 ) bool:
     ; EN: Copies a bounded NUL-terminated literal into caller storage.
     ;
     ; ES: Copia un literal terminado en NUL al almacenamiento del llamador.
-    if source_size != 1 || target_size != 1:
+    if source.<size> != 1 || target.<size> != 1:
         (actual) = 0
         return false
     zero: char = "\0"
@@ -69,18 +65,16 @@ public func yield_thread() bool:
 @unsafe
 public func current_directory(
     buffer: char[],
-    length: Len_t,
-    size: Size_t,
     actual *: usize
 ) bool:
     ; EN: Writes the current directory and its byte count.
     ;
     ; ES: Escribe el directorio actual y su cantidad de bytes.
     (actual) = 0
-    if size != 1 || length < 2 || length > 4294967295:
+    if buffer.<size> != 1 || buffer.<len> < 2 || buffer.<len> > 4294967295:
         return false
     native_length: ProcessWindowsCount
-    native_length.portable = length
+    native_length.portable = buffer.<len>
     result: uint32 = Win.GetCurrentDirectoryA(native_length.native, $buffer[0])
     if result == 0 || result >= native_length.native:
         return false
@@ -91,29 +85,27 @@ public func current_directory(
     return true
 
 @unsafe
-public func set_current_directory(path: char[], length: Len_t, size: Size_t) bool:
+public func set_current_directory(path: char[]) bool:
     ; EN: Changes the process current directory.
     ;
     ; ES: Cambia el directorio actual del proceso.
-    if size != 1 || length < 2:
+    if path.<size> != 1 || path.<len> < 2:
         return false
     return Win.SetCurrentDirectoryA($path[0]) != 0
 
 @unsafe
 public func temporary_directory(
     buffer: char[],
-    length: Len_t,
-    size: Size_t,
     actual *: usize
 ) bool:
     ; EN: Writes the native temporary-directory path.
     ;
     ; ES: Escribe la ruta nativa del directorio temporal.
     (actual) = 0
-    if size != 1 || length < 2 || length > 4294967295:
+    if buffer.<size> != 1 || buffer.<len> < 2 || buffer.<len> > 4294967295:
         return false
     native_length: ProcessWindowsCount
-    native_length.portable = length
+    native_length.portable = buffer.<len>
     result: uint32 = Win.GetTempPathA(native_length.native, $buffer[0])
     if result == 0 || result >= native_length.native:
         return false
@@ -126,23 +118,19 @@ public func temporary_directory(
 @unsafe
 public func get_environment(
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
     buffer: char[],
-    buffer_length: Len_t,
-    buffer_size: Size_t,
     actual *: usize
 ) bool:
     ; EN: Reads one ANSI environment variable into a caller buffer.
     ;
     ; ES: Lee una variable ANSI del entorno en un buffer del llamador.
     (actual) = 0
-    if name_size != 1 || buffer_size != 1 || name_length < 2 || buffer_length < 1:
+    if name.<size> != 1 || buffer.<size> != 1 || name.<len> < 2 || buffer.<len> < 1:
         return false
-    if buffer_length > 4294967295:
+    if buffer.<len> > 4294967295:
         return false
     native_length: ProcessWindowsCount
-    native_length.portable = buffer_length
+    native_length.portable = buffer.<len>
     result: uint32 = Win.GetEnvironmentVariableA(
         $name[0],
         $buffer[0],
@@ -159,16 +147,12 @@ public func get_environment(
 @unsafe
 public func set_environment(
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
-    value: char[],
-    value_length: Len_t,
-    value_size: Size_t
+    value: char[]
 ) bool:
     ; EN: Sets one ANSI environment variable.
     ;
     ; ES: Establece una variable ANSI del entorno.
-    if name_size != 1 || value_size != 1 || name_length < 2 || value_length < 1:
+    if name.<size> != 1 || value.<size> != 1 || name.<len> < 2 || value.<len> < 1:
         return false
     return Win.SetEnvironmentVariableA($name[0], $value[0]) != 0
 
@@ -216,50 +200,46 @@ public func yield_thread() bool:
 @unsafe
 public func current_directory(
     buffer: char[],
-    length: Len_t,
-    size: Size_t,
     actual *: usize
 ) bool:
     ; EN: Writes the current directory and scans its NUL-terminated length.
     ;
     ; ES: Escribe el directorio actual y calcula su longitud terminada en NUL.
     (actual) = 0
-    if size != 1 || length < 2:
+    if buffer.<size> != 1 || buffer.<len> < 2:
         return false
     native_length: LinuxSize
-    native_length.portable = length
+    native_length.portable = buffer.<len>
     if Gnu.getcwd($buffer[0], native_length.native) < 0:
         return false
     zero: char = "\0"
     index: usize = 0
-    while index < length && buffer[index] != zero:
+    while index < buffer.<len> && buffer[index] != zero:
         index += 1
-    if index >= length:
+    if index >= buffer.<len>:
         return false
     (actual) = index
     return true
 
 @unsafe
-public func set_current_directory(path: char[], length: Len_t, size: Size_t) bool:
+public func set_current_directory(path: char[]) bool:
     ; EN: Changes the Linux process current directory.
     ;
     ; ES: Cambia el directorio actual del proceso Linux.
-    if size != 1 || length < 2:
+    if path.<size> != 1 || path.<len> < 2:
         return false
     return Gnu.chdir($path[0]) == 0
 
 @unsafe
 public func temporary_directory(
     buffer: char[],
-    length: Len_t,
-    size: Size_t,
     actual *: usize
 ) bool:
     ; EN: Returns Linux's conventional temporary directory.
     ;
     ; ES: Devuelve el directorio temporal convencional de Linux.
     (actual) = 0
-    if size != 1 || length < 5:
+    if buffer.<size> != 1 || buffer.<len> < 5:
         return false
     temp: char[5]
     temp[0] = "/"
@@ -267,26 +247,22 @@ public func temporary_directory(
     temp[2] = "m"
     temp[3] = "p"
     temp[4] = "\0"
-    return copy_literal(temp, buffer, length, actual)
+    return copy_literal(temp, buffer, buffer.<len>, actual)
 
 @unsafe
 public func get_environment(
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
     buffer: char[],
-    buffer_length: Len_t,
-    buffer_size: Size_t,
     actual *: usize
 ) bool:
     ; EN: Reads one libc environment variable into a caller buffer.
     ;
     ; ES: Lee una variable del entorno de libc en un buffer del llamador.
     (actual) = 0
-    if name_size != 1 || buffer_size != 1 || name_length < 2 || buffer_length < 1:
+    if name.<size> != 1 || buffer.<size> != 1 || name.<len> < 2 || buffer.<len> < 1:
         return false
     native_length: LinuxSize
-    native_length.portable = buffer_length
+    native_length.portable = buffer.<len>
     result: uint64 = Gnu.get_environment($name[0], $buffer[0], native_length.native)
     if result == 0:
         return false
@@ -298,16 +274,12 @@ public func get_environment(
 @unsafe
 public func set_environment(
     name: char[],
-    name_length: Len_t,
-    name_size: Size_t,
-    value: char[],
-    value_length: Len_t,
-    value_size: Size_t
+    value: char[]
 ) bool:
     ; EN: Sets one libc environment variable.
     ;
     ; ES: Establece una variable del entorno de libc.
-    if name_size != 1 || value_size != 1 || name_length < 2 || value_length < 1:
+    if name.<size> != 1 || value.<size> != 1 || name.<len> < 2 || value.<len> < 1:
         return false
     return Gnu.set_environment($name[0], $value[0]) == 0
 
@@ -338,7 +310,7 @@ public func yield_thread() bool:
     return false
 
 @unsafe
-public func current_directory(buffer: char[], length: Len_t, size: Size_t, actual *: usize) bool:
+public func current_directory(buffer: char[], actual *: usize) bool:
     ; EN: Reports that the current directory is unavailable.
     ;
     ; ES: Indica que el directorio actual no está disponible.
@@ -346,14 +318,14 @@ public func current_directory(buffer: char[], length: Len_t, size: Size_t, actua
     return false
 
 @unsafe
-public func set_current_directory(path: char[], length: Len_t, size: Size_t) bool:
+public func set_current_directory(path: char[]) bool:
     ; EN: Reports that directory changes are unavailable.
     ;
     ; ES: Indica que cambiar de directorio no está disponible.
     return false
 
 @unsafe
-public func temporary_directory(buffer: char[], length: Len_t, size: Size_t, actual *: usize) bool:
+public func temporary_directory(buffer: char[], actual *: usize) bool:
     ; EN: Reports that temporary paths are unavailable.
     ;
     ; ES: Indica que las rutas temporales no están disponibles.
@@ -361,7 +333,7 @@ public func temporary_directory(buffer: char[], length: Len_t, size: Size_t, act
     return false
 
 @unsafe
-public func get_environment(name: char[], name_length: Len_t, name_size: Size_t, buffer: char[], buffer_length: Len_t, buffer_size: Size_t, actual *: usize) bool:
+public func get_environment(name: char[], buffer: char[], actual *: usize) bool:
     ; EN: Reports that environment access is unavailable.
     ;
     ; ES: Indica que el entorno no está disponible.
@@ -369,10 +341,10 @@ public func get_environment(name: char[], name_length: Len_t, name_size: Size_t,
     return false
 
 @unsafe
-public func set_environment(name: char[], name_length: Len_t, name_size: Size_t, value: char[], value_length: Len_t, value_size: Size_t) bool:
+public func set_environment(name: char[], value: char[]) bool:
     ; EN: Reports that environment access is unavailable.
     ;
     ; ES: Indica que el entorno no está disponible.
     return false
 
-#end
+#endif

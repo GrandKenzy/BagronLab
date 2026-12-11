@@ -1,7 +1,6 @@
 ; Standard output, buffering, and formatting for the selected target.
 ; Text chains and char arrays are emitted as UTF-8 bytes; all counts are byte counts.
 
-private stdout_initialized: bool = false
 private stdout_buffer: char[4096]
 private stdout_position: usize = 0
 private NumericDigits: chain = String.NumericString
@@ -11,8 +10,11 @@ private mold OutputWin32Count:
     native: uint32
     portable: usize
 
-private stdout_handle: HANDLE
-#end
+; Standard streams belong to the process; this view does not own the handle.
+private mold OutputBorrowedHandle:
+    value: HANDLE
+
+#endif
 
 @unsafe
 private func _write_direct(data *: void, count: usize) void:
@@ -20,13 +22,13 @@ private func _write_direct(data *: void, count: usize) void:
     ;
     ; ES : Escribe bytes directamente en el endpoint nativo de salida estándar.
 #if OS, "windows"
-    if not stdout_initialized:
-        stdout_handle = Win.GetStdHandle(Win.STD_OUTPUT_HANDLE)
-        stdout_initialized = true
+    ; The process owns this borrowed endpoint; refresh it after redirection.
+    stdout_handle: OutputBorrowedHandle
+    stdout_handle.value = Win.GetStdHandle(Win.STD_OUTPUT_HANDLE)
     native_count: OutputWin32Count
     native_count.portable = count
     Win.WriteFile(
-        stdout_handle,
+        stdout_handle.value,
         data,
         native_count.native,
         Null,
@@ -36,7 +38,7 @@ private func _write_direct(data *: void, count: usize) void:
     Gnu.write(Gnu.STDOUT, data, count)
 #elif OS, "android"
     Android.Write(data, count)
-#end
+#endif
     return
 
 @unsafe
@@ -50,13 +52,12 @@ private func _flush_stdout() void:
 @unsafe
 private func _append_chain(
     text: chain,
-    length: Len_t,
     count: usize
 ) void:
     ; EN : Appends a bounded chain to the buffered stdout stream.
     ;
     ; ES : Agrega una cadena acotada al flujo stdout almacenado.
-    if count > length:
+    if count > text.<len>:
         return
 
     index: usize = 0
@@ -71,14 +72,12 @@ private func _append_chain(
 @unsafe
 private func _append_chars(
     buffer: char[],
-    length: Len_t,
-    size: Size_t,
     count: usize
 ) void:
     ; EN : Appends a bounded character array to the buffered stdout stream.
     ;
     ; ES : Agrega un array de caracteres acotado al flujo stdout almacenado.
-    if size != 1 || count > length:
+    if buffer.<size> != 1 || count > buffer.<len>:
         return
 
     index: usize = 0
@@ -93,15 +92,13 @@ private func _append_chars(
 @unsafe
 private func _append_chars_at(
     buffer: char[],
-    length: Len_t,
-    size: Size_t,
     start: usize,
     count: usize
 ) void:
     ; EN : Appends a bounded character-array slice to buffered stdout.
     ;
     ; ES : Agrega un segmento acotado de caracteres al stdout almacenado.
-    if size != 1 || start > length || count > length - start:
+    if buffer.<size> != 1 || start > buffer.<len> || count > buffer.<len> - start:
         return
 
     index: usize = 0
@@ -124,17 +121,15 @@ private inline func _append_line_break() void:
 @unsafe
 public func write_chars(
     buffer: char[],
-    length: Len_t,
-    size: Size_t,
     count: usize,
     nl: bool
 ) void:
     ; EN : Writes a bounded character array to buffered stdout.
     ;
     ; ES : Escribe un array de caracteres acotado en stdout almacenado.
-    if size != 1:
+    if buffer.<size> != 1:
         return
-    if count > length:
+    if count > buffer.<len>:
         return
     if count > 0:
         _append_chars(buffer, count)
@@ -143,20 +138,20 @@ public func write_chars(
     return
 
 @unsafe
-public func print(text: chain, length: Len_t) void:
+public func print(text: chain) void:
     ; EN : Appends a NUL-terminated chain without its terminator.
     ;
     ; ES : Agrega una cadena terminada en NUL sin su terminador.
     count: usize = 0
-    if length > 0:
-        count = length
+    if text.<len> > 0:
+        count = text.<len>
         count -= 1
     if count > 0:
         _append_chain(text, count)
     return
 
 @unsafe
-public inline func println(text: chain, length: Len_t) void:
+public inline func println(text: chain) void:
     ; EN : Prints a chain followed by a newline.
     ;
     ; ES : Imprime una cadena seguida de un salto de línea.
@@ -198,17 +193,15 @@ public inline func print_bool(value: bool, nl: bool) void:
 @unsafe
 public func print_chars(
     buffer: char[],
-    length: Len_t,
-    size: Size_t,
     nl: bool
 ) void:
     ; EN : Prints a character array up to its first NUL byte.
     ;
     ; ES : Imprime un array de caracteres hasta su primer byte NUL.
-    if size != 1:
+    if buffer.<size> != 1:
         return
     count: usize = 0
-    while count < length && buffer[count] != 0:
+    while count < buffer.<len> && buffer[count] != 0:
         count += 1
     if count > 0:
         _append_chars(buffer, count)
@@ -217,27 +210,27 @@ public func print_chars(
     return
 
 @unsafe
-public func print_buffer(data: buffer[], length: Len_t, nl: bool) void:
+public func print_buffer(data: buffer[], nl: bool) void:
     ; EN : Writes a byte buffer as NUL-terminated text.
     ;
     ; ES : Escribe un buffer de bytes como texto terminado en NUL.
-    if length == 0:
+    if data.<len> == 0:
         return
 
     count: usize = 0
-    while count < length && data[count] != 0:
+    while count < data.<len> && data[count] != 0:
         count += 1
     write_buffer(data, count, nl)
     return
 
 @unsafe
-public func write_buffer(data: buffer[], length: Len_t, count: usize, nl: bool) void:
+public func write_buffer(data: buffer[], count: usize, nl: bool) void:
     ; EN : Writes exactly count bytes from a dynamic buffer, including NUL bytes.
     ; The buffer remains borrowed and count must not exceed its runtime length.
     ;
     ; ES : Escribe exactamente count bytes de un buffer dinámico, incluidos los
     ; ceros. El buffer sigue prestado y count no puede superar su longitud real.
-    if count > length:
+    if count > data.<len>:
         return
 
     staging: byte[4096]
@@ -421,11 +414,11 @@ public inline func print_uint(value: usize, nl: bool) void:
     return
 
 @unsafe
-public inline func print_size(value: usize, value_size: Size_t, nl: bool) void:
+public inline func print_size(value: usize, nl: bool) void:
     ; EN : Prints a size value when its element width is supported.
     ;
     ; ES : Imprime un valor de tamaño cuando su ancho de elemento es compatible.
-    if value_size == 4 || value_size == 8:
+    if value.<size> == 4 || value.<size> == 8:
         _print_usize_value(value)
     if nl:
         _append_line_break()

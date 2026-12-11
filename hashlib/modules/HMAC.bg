@@ -38,11 +38,7 @@ private func write_digest_byte(
 @unsafe
 public func hmac_sha256(
     key: byte[],
-    key_length: Len_t,
-    key_element_size: Size_t,
-    data: byte[],
-    data_length: Len_t,
-    data_element_size: Size_t
+    data: byte[]
 ) SHA256Digest:
     ; EN : Computes HMAC-SHA-256 for arbitrary byte arrays.
     ; Keys longer than the SHA-256 block size are hashed first.
@@ -52,13 +48,13 @@ public func hmac_sha256(
     key_block: byte[64]
     for index: uint32 ran (0, 64, 1):
         key_block[index] = 0
-    if key_length > 64:
+    if key.<len> > 64:
         hashed_key: SHA256Digest = sha256(key)
         for index: uint32 ran (0, 32, 1):
             key_block[index] = write_digest_byte(hashed_key, index)
     else:
         for index: uint32 ran (0, 64, 1):
-            if index < key_length:
+            if index < key.<len>:
                 key_block[index] = key[index]
 
     inner_pad: byte[64]

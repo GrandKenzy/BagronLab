@@ -1,0 +1,75 @@
+clause Privacy "private"
+
+#if OS, "windows"
+
+clause Arch "amd"
+clause System "windows"
+
+@unsafe
+public inline func Malloc(size: usize) usize:
+    ; EN : Allocates a readable/writable memory block on Windows.
+    ;
+    ; ES : Reserva un bloque de memoria de lectura y escritura en Windows.
+    if size == 0:
+        return 0
+    addr: usize = Platform.vm_map_rw(size)
+    return addr
+
+@unsafe
+public inline func Dealloc(address: usize, size: usize) bool:
+    ; EN : Releases a memory block allocated with Malloc on Windows.
+    ;
+    ; ES : Libera un bloque de memoria reservado con Malloc en Windows.
+    if address == 0 || size == 0:
+        return false
+    return Platform.vm_unmap(address, size)
+
+#elif OS, "linux"
+
+clause Arch "amd"
+clause System "linux"
+
+@unsafe
+public inline func Malloc(size: usize) usize:
+    ; EN : Allocates a readable/writable memory block on Linux.
+    ;
+    ; ES : Reserva un bloque de memoria de lectura y escritura en Linux.
+    if size == 0:
+        return 0
+    addr: usize = Platform.vm_map_rw(size)
+    return addr
+
+@unsafe
+public inline func Dealloc(address: usize, size: usize) bool:
+    ; EN : Releases a memory block allocated with Malloc on Linux.
+    ;
+    ; ES : Libera un bloque de memoria reservado con Malloc en Linux.
+    if address == 0 || size == 0:
+        return false
+    return Platform.vm_unmap(address, size)
+
+#elif OS, "android"
+
+clause System "android"
+clause Arch "aarch64-linux-android35"
+
+@unsafe
+public inline func Malloc(size: usize) usize:
+    ; EN : Allocates a readable/writable memory block on Platform.
+    ;
+    ; ES : Reserva un bloque de memoria de lectura y escritura en Platform.
+    if size == 0:
+        return 0
+    addr: usize = Platform.MapReadWrite(size)
+    return addr
+
+@unsafe
+public inline func Dealloc(address: usize, size: usize) bool:
+    ; EN : Releases a memory block allocated with Malloc on Platform.
+    ;
+    ; ES : Libera un bloque de memoria reservado con Malloc en Platform.
+    if address == 0 || size == 0:
+        return false
+    return Platform.Unmap(address, size)
+
+#endif

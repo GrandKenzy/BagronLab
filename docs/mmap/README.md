@@ -123,7 +123,7 @@ bagron inspect build/mmap.lib
 # Instalar mmap desde fuente para hacerlo accesible globalmente.
 bagron install --library --v1 mmap --name mmap --version 0.1.0
 
-bagron tests/mmap/main.bg -o build/test-mmap
+bagron tests_aggressive/standard/fixtures/mmap/main.bg -o build/test-mmap
 ./build/test-mmap
 echo $?
 ```

@@ -8,35 +8,40 @@ private mold FPBits:
 private EXP_MASK: const uint64 = 0x7FF0000000000000
 private SIGN_MASK: const uint64 = 0x8000000000000000
 
-; EN: True for NaN (quiet or signalling).
-; ES: Comprueba NaN.
 public func isnan(value: double) bool:
+    ; EN : True for NaN (quiet or signalling).
+    ;
+    ; ES : Comprueba NaN.
     return value != value
 
-; EN: True for positive or negative infinity.
-; ES: Comprueba infinito positivo o negativo.
 public func isinf(value: double) bool:
+    ; EN : True for positive or negative infinity.
+    ;
+    ; ES : Comprueba infinito positivo o negativo.
     repr: FPBits
     repr.numeric = value
     return (repr.bits & EXP_MASK) == EXP_MASK && value == value
 
-; EN: True for finite IEEE-754 values, including subnormals.
-; ES: Comprueba valores finitos, incluidos subnormales.
 public func isfinite(value: double) bool:
+    ; EN : True for finite IEEE-754 values, including subnormals.
+    ;
+    ; ES : Comprueba valores finitos, incluidos subnormales.
     repr: FPBits
     repr.numeric = value
     return (repr.bits & EXP_MASK) != EXP_MASK
 
-; EN: Returns true when the sign bit is set, including negative zero.
-; ES: Consulta el bit de signo, incluyendo -0.0.
 public func signbit(value: double) bool:
+    ; EN : Returns true when the sign bit is set, including negative zero.
+    ;
+    ; ES : Consulta el bit de signo, incluyendo -0.0.
     repr: FPBits
     repr.numeric = value
     return (repr.bits & SIGN_MASK) != 0
 
-; EN: Magnitude of x with the sign bit copied from sign.
-; ES: Copia el bit de signo de sign sobre la magnitud de x.
 public func copysign(value: double, sign: double) double:
+    ; EN : Magnitude of x with the sign bit copied from sign.
+    ;
+    ; ES : Copia el bit de signo de sign sobre la magnitud de x.
     a: FPBits
     b: FPBits
     a.numeric = value
@@ -52,35 +57,40 @@ private mold FPBits:
 private EXP_MASK: const uint32 = 0x7F800000
 private SIGN_MASK: const uint32 = 0x80000000
 
-; EN: True for NaN (quiet or signalling).
-; ES: Comprueba NaN.
 public func isnan(value: float) bool:
+    ; EN : True for NaN (quiet or signalling).
+    ;
+    ; ES : Comprueba NaN.
     return value != value
 
-; EN: True for positive or negative infinity.
-; ES: Comprueba infinito positivo o negativo.
 public func isinf(value: float) bool:
+    ; EN : True for positive or negative infinity.
+    ;
+    ; ES : Comprueba infinito positivo o negativo.
     repr: FPBits
     repr.numeric = value
     return (repr.bits & EXP_MASK) == EXP_MASK && value == value
 
-; EN: True for finite IEEE-754 values, including subnormals.
-; ES: Comprueba valores finitos, incluidos subnormales.
 public func isfinite(value: float) bool:
+    ; EN : True for finite IEEE-754 values, including subnormals.
+    ;
+    ; ES : Comprueba valores finitos, incluidos subnormales.
     repr: FPBits
     repr.numeric = value
     return (repr.bits & EXP_MASK) != EXP_MASK
 
-; EN: Returns true when the sign bit is set, including negative zero.
-; ES: Consulta el bit de signo, incluyendo -0.0.
 public func signbit(value: float) bool:
+    ; EN : Returns true when the sign bit is set, including negative zero.
+    ;
+    ; ES : Consulta el bit de signo, incluyendo -0.0.
     repr: FPBits
     repr.numeric = value
     return (repr.bits & SIGN_MASK) != 0
 
-; EN: Magnitude of x with the sign bit copied from sign.
-; ES: Copia el bit de signo de sign sobre la magnitud de x.
 public func copysign(value: float, sign: float) float:
+    ; EN : Magnitude of x with the sign bit copied from sign.
+    ;
+    ; ES : Copia el bit de signo de sign sobre la magnitud de x.
     a: FPBits
     b: FPBits
     a.numeric = value
@@ -88,4 +98,4 @@ public func copysign(value: float, sign: float) float:
     a.bits = (a.bits ^ (a.bits & SIGN_MASK)) | (b.bits & SIGN_MASK)
     return a.numeric
 
-#end
+#endif

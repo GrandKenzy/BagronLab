@@ -2,8 +2,8 @@
 
 `string` ofrece operaciones ASCII sobre arrays de caracteres y buffers
 terminados en `NUL`. Sus funciones públicas son `@unsafe` porque reciben
-memoria del llamador; el compilador proporciona automáticamente los metadatos
-`Len_t` y `Size_t` cuando se pasa un array.
+memoria del llamador. Sus implementaciones consultan `.<len>` y `.<size>`
+del array; las llamadas solo necesitan los argumentos de la API.
 
 ## Entry module
 
@@ -48,6 +48,36 @@ ejecutan `trap()`.
 Las funciones `trim_*`, `to_upper`, `to_lower`, `fill` y `reverse` modifican
 el array en sitio. `parse_uint` y `parse_int` aceptan los dígitos decimales
 iniciales y se detienen ante el primer carácter que no sea parte del número.
+
+## `String` dinamica
+
+`String` posee memoria nativa que crece geometricamente al añadir texto. Se
+crea vacia, acepta texto UTF-8 mediante `append`, distingue bytes de caracteres
+con `byte_len` y `len`, y copia a un array del llamador con `copy_to`:
+
+```bg
+library string as Strings
+import { String } from Strings
+
+@unsafe
+func example() int32:
+    value: String = String()
+    text: char[16] = "Hola"
+    if not value.append(text):
+        return 1
+    output: char[16]
+    if not value.copy_to(output):
+        return 2
+    Del value
+    return 0
+```
+
+`append` devuelve `false` si falla la reserva o si la entrada no es UTF-8
+valida. `copy_to` devuelve `false` si el destino no tiene espacio para el
+texto y su terminador. `clear` conserva la capacidad reservada; `close` la
+libera y la instancia puede volver a usarse. La instancia es propietaria de su
+memoria: no debe copiarse mientras viva y debe destruirse con `Del` al terminar
+de usarla.
 
 ## Ejemplo
 

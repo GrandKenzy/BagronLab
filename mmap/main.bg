@@ -12,4 +12,4 @@ library windows as Platform
 #else
 clause System "auto"
 clause Arch "auto"
-#end
+#endif

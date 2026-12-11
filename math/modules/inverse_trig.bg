@@ -18,9 +18,10 @@ private func _atan_small(value: double) double:
         iteration += 1
     return result
 
-; EN: Inverse tangent in radians, including negative and large magnitudes.
-; ES: Arcotangente en radianes para valores positivos y negativos.
 public func atan(value: double) double:
+    ; EN : Inverse tangent in radians, including negative and large magnitudes.
+    ;
+    ; ES : Arcotangente en radianes para valores positivos y negativos.
     if value != value:
         return value
     negative: bool = value < 0.0
@@ -41,9 +42,10 @@ public func atan(value: double) double:
         return 0.0 - answer
     return answer
 
-; EN: Angle of the vector (x,y) in [-pi,pi]. For (0,0) returns 0.
-; ES: Angulo del vector (x,y) en [-pi,pi].
 public func atan2(y: double, x: double) double:
+    ; EN : Angle of the vector (x,y) in [-pi,pi]. For (0,0) returns 0.
+    ;
+    ; ES : Angulo del vector (x,y) en [-pi,pi].
     if x > 0.0:
         return atan(y / x)
     if x < 0.0:
@@ -56,10 +58,11 @@ public func atan2(y: double, x: double) double:
         return 0.0 - HALF_PI
     return 0.0
 
-; EN: Returns false outside [-1,1], leaving result untouched.
-; ES: Arcoseno, false cuando el argumento esta fuera de [-1,1].
 @unsafe
 public func asin_checked(value: double, result *: double) bool:
+    ; EN : Returns false outside [-1,1], leaving result untouched.
+    ;
+    ; ES : Arcoseno, false cuando el argumento esta fuera de [-1,1].
     if value != value || value < -1.0 || value > 1.0:
         return false
     if value == 1.0:
@@ -71,10 +74,11 @@ public func asin_checked(value: double, result *: double) bool:
     (result) = atan2(value, sqrt(1.0 - value * value))
     return true
 
-; EN: Returns false outside [-1,1], leaving result untouched.
-; ES: Arcocoseno, false para argumentos fuera de dominio.
 @unsafe
 public func acos_checked(value: double, result *: double) bool:
+    ; EN : Returns false outside [-1,1], leaving result untouched.
+    ;
+    ; ES : Arcocoseno, false para argumentos fuera de dominio.
     angle: double = 0.0
     if not asin_checked(value, $angle):
         return false
@@ -95,9 +99,10 @@ private func _atan_small(value: float) float:
         iteration += 1
     return result
 
-; EN: Inverse tangent in radians, including negative and large magnitudes.
-; ES: Arcotangente en radianes para valores positivos y negativos.
 public func atan(value: float) float:
+    ; EN : Inverse tangent in radians, including negative and large magnitudes.
+    ;
+    ; ES : Arcotangente en radianes para valores positivos y negativos.
     if value != value:
         return value
     negative: bool = value < 0.0
@@ -118,9 +123,10 @@ public func atan(value: float) float:
         return 0.0 - answer
     return answer
 
-; EN: Angle of the vector (x,y) in [-pi,pi]. For (0,0) returns 0.
-; ES: Angulo del vector (x,y) en [-pi,pi].
 public func atan2(y: float, x: float) float:
+    ; EN : Angle of the vector (x,y) in [-pi,pi]. For (0,0) returns 0.
+    ;
+    ; ES : Angulo del vector (x,y) en [-pi,pi].
     if x > 0.0:
         return atan(y / x)
     if x < 0.0:
@@ -133,10 +139,11 @@ public func atan2(y: float, x: float) float:
         return 0.0 - HALF_PI
     return 0.0
 
-; EN: Returns false outside [-1,1], leaving result untouched.
-; ES: Arcoseno, false cuando el argumento esta fuera de [-1,1].
 @unsafe
 public func asin_checked(value: float, result *: float) bool:
+    ; EN : Returns false outside [-1,1], leaving result untouched.
+    ;
+    ; ES : Arcoseno, false cuando el argumento esta fuera de [-1,1].
     if value != value || value < -1.0 || value > 1.0:
         return false
     if value == 1.0:
@@ -148,14 +155,15 @@ public func asin_checked(value: float, result *: float) bool:
     (result) = atan2(value, sqrt(1.0 - value * value))
     return true
 
-; EN: Returns false outside [-1,1], leaving result untouched.
-; ES: Arcocoseno, false para argumentos fuera de dominio.
 @unsafe
 public func acos_checked(value: float, result *: float) bool:
+    ; EN : Returns false outside [-1,1], leaving result untouched.
+    ;
+    ; ES : Arcocoseno, false para argumentos fuera de dominio.
     angle: float = 0.0
     if not asin_checked(value, $angle):
         return false
     (result) = HALF_PI - angle
     return true
 
-#end
+#endif

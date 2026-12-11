@@ -73,9 +73,9 @@ func main() int32:
     return 0
 ```
 
-Los argumentos ocultos de arreglos `Len_t` y `Size_t` se pasan
-automáticamente. Para `stats_*`, `Size_t` debe corresponder al tamaño
-de un elemento `float` (4) o `double` (8), y el arreglo no debe estar
+Las funciones consultan `.<len>` y `.<size>` del array; el llamador no
+añade estos metadatos como argumentos. Para `stats_*`, el tamaño del elemento
+debe corresponder a `float` (4) o `double` (8), y el arreglo no debe estar
 vacío. La varianza poblacional divide por `n`; la muestral por `n-1`
 y requiere al menos dos elementos.
 
@@ -133,10 +133,10 @@ python3 scripts/build_math.py
 bagron verify build/math.lib
 
 # Después de instalar math.lib actualizado en las libs del compilador:
-bagron tests/math/main.bg -o build/math-check
+bagron tests_aggressive/standard/fixtures/math/main.bg -o build/math-check
 ./build/math-check
 
-bagron tests/math/numeric.bg -o build/math-numeric
+bagron tests_aggressive/standard/fixtures/math/numeric.bg -o build/math-numeric
 ./build/math-numeric
 ```
 

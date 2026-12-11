@@ -4,122 +4,12 @@ name = "bagronlab"
 description = "Monorepo con la suite oficial de librerías y utilidades para Bagron"
 author = "Discentra Community"
 
-# Paquete: androidlib
+# Paquete: standard
 [[packages]]
-name = "androidlib"
+name = "standard"
 version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "androidlib.lib"
-description = "Bionic-backed Android AArch64 API 35 input/output, memory and process APIs"
-license = "MIT"
-
-# Paquete: linuxbl
-[[packages]]
-name = "linuxbl"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "linuxbl.lib"
-description = "Linux x86_64 raw syscalls and shared Linux constants"
-license = "MIT"
-
-# Paquete: hashlib
-[[packages]]
-name = "hashlib"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "hashlib.lib"
-description = "Hashing algorithms implemented natively in Bagron"
-license = "MIT"
-
-# Paquete: io
-[[packages]]
-name = "io"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "io.lib"
-description = "Standard text and byte input/output helpers for Bagron"
-license = "MIT"
-
-# Paquete: math
-[[packages]]
-name = "math"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "math.lib"
-description = "Mathematical primitives and functions"
-license = "MIT"
-
-# Paquete: mem
-[[packages]]
-name = "mem"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "mem.lib"
-description = "Checked buffer operations and platform allocation APIs"
-license = "MIT"
-
-# Paquete: mmap
-[[packages]]
-name = "mmap"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "mmap.lib"
-description = "Anonymous virtual-memory mappings with protection controls"
-license = "MIT"
-
-# Paquete: os
-[[packages]]
-name = "os"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "os.lib"
-description = "Portable operating system file, filesystem, and process APIs"
-license = "MIT"
-
-# Paquete: string
-[[packages]]
-name = "string"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "string.lib"
-description = "ASCII and UTF-8 operations, including an owned dynamic String"
-license = "MIT"
-
-# Paquete: time
-[[packages]]
-name = "time"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "time.lib"
-description = "Portable monotonic clocks, durations, UTC date-time, and formatting"
-license = "MIT"
-
-# Paquete: windows
-[[packages]]
-name = "windows"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "windows.lib"
-description = "Native Microsoft Windows x64 ABI declarations, GUI helpers, and WinSock sockets"
-license = "MIT"
-
-# Paquete: x11gui
-[[packages]]
-name = "x11gui"
-version = "0.1.0"
-kind = "librería"
-format = "lib1"
-file = "x11gui.lib"
-description = "Linux X11 window, event, drawing, and control helpers"
+kind = "suite"
+format = "suite"
+file = "standard.bgsuite"
+description = "Bagron standard libraries distributed together and installed as individual .lib files"
 license = "MIT"

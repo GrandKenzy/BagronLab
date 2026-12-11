@@ -6,15 +6,19 @@ Implementación 100% Bagron, sin libc, `malloc` ni dependencias del sistema.
 
 ## Contrato de seguridad
 
-- Arrays compatibles: `buffer[]` y `byte[]`. El compilador suministra
-  `Len_t` y, para `byte[]`, `Size_t`.
+- Arrays compatibles: `buffer[]` y `byte[]`. Sus miembros de compilador
+  `.<len>` y `.<size>` proporcionan la longitud y el tamaño del elemento.
 - Los rangos se validan ANTES del acceso, comprobando
   `start <= length` y `count <= length - start` para evitar overflow.
 - Un rango vacío en el extremo final es válido.
 - `copy` y `copy_bytes` no admiten regiones solapadas; para mover bytes
   dentro del mismo arreglo se usan `move_within` y `move_bytes`.
-- La biblioteca no asigna, no libera ni retiene memoria. El llamador
-  mantiene el ownership y utiliza `Del` donde corresponda.
+- Las operaciones sobre `buffer[]` y `byte[]` no asignan ni liberan memoria.
+  El llamador mantiene el ownership y utiliza `Del` donde corresponda.
+- `Malloc(size)` y `Dealloc(address, size)` exponen mapeos de memoria
+  lectura/escritura del sistema. Son `@unsafe`; `Malloc(0)` devuelve 0 y
+  `Dealloc` devuelve si el mapeo se liberó. El llamador debe pasar el tamaño
+  original y liberar cada dirección una sola vez.
 - Las operaciones están marcadas `@unsafe`: validar longitudes no comprueba
   que los punteros sean válidos ni garantiza que el almacenamiento siga vivo.
 - `zero` y `zero_bytes` no garantizan borrado seguro frente al optimizador.
@@ -35,6 +39,14 @@ Implementación 100% Bagron, sin libc, `malloc` ni dependencias del sistema.
 | `count_value(data, start, count, value)` | Coincidencias; cero si el rango es inválido |
 | `reverse(data, start, count)` | Invertir en el mismo buffer; bool |
 
+## Reserva explícita de memoria
+
+`Malloc(size)` devuelve una dirección cruda (`usize`) o 0 si el tamaño es cero
+o falla la reserva. `Dealloc(address, size)` devuelve `false` para argumentos
+cero y propaga el resultado del sistema. Estas funciones no construyen un
+`buffer[]` dinámico ni registran ownership: el código llamador debe convertir
+la dirección con cuidado y liberar exactamente una vez.
+
 ## API para byte[]
 
 `fill_bytes`, `zero_bytes`, `copy_bytes`, `move_bytes`, `equal_bytes`,
@@ -45,7 +57,8 @@ Implementación 100% Bagron, sin libc, `malloc` ni dependencias del sistema.
 - `into_buffer` copia de `byte[]` a `buffer[]`.
 - `from_buffer` copia de `buffer[]` a `byte[]`.
 
-Los argumentos ocultos `Len_t` y `Size_t` los genera el compilador.
+Las llamadas reciben el array y los argumentos de la API; no se añaden
+parámetros de longitud ni de tamaño del elemento.
 
 ## Ejemplo
 
@@ -83,7 +96,7 @@ Después de instalar `mem.lib` en el directorio global de bibliotecas del
 compilador:
 
 ```sh
-bagron tests/mem/main.bg -o test-mem
+bagron tests_aggressive/standard/fixtures/mem/main.bg -o test-mem
 ./test-mem
 echo $?
 ```

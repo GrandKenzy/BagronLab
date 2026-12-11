@@ -1,3 +1,5 @@
+clause System "linux"
+
 ; X11 keysyms, modifier masks and convenience predicates.
 ; Keyboard layout is respected by XLookupString in linuxbl.
 public KEY_ESCAPE: const usize = 65307
@@ -18,17 +20,20 @@ public LOCK_MASK: const usize = 2
 public CONTROL_MASK: const usize = 4
 public ALT_MASK: const usize = 8
 
-; EN: True when the Shift modifier was active for a key event.
-; ES: Indica si Shift estaba activo en el evento.
 public func has_shift(modifiers: usize) bool:
+    ; EN : True when the Shift modifier was active for a key event.
+    ;
+    ; ES : Indica si Shift estaba activo en el evento.
     return (modifiers & SHIFT_MASK) != 0
 
-; EN: True when Ctrl was active.
-; ES: Indica si Ctrl estaba activo.
 public func has_control(modifiers: usize) bool:
+    ; EN : True when Ctrl was active.
+    ;
+    ; ES : Indica si Ctrl estaba activo.
     return (modifiers & CONTROL_MASK) != 0
 
-; EN: True when the Mod1 modifier was active (normally Alt).
-; ES: Indica si Mod1, generalmente Alt, estaba activo.
 public func has_alt(modifiers: usize) bool:
+    ; EN : True when the Mod1 modifier was active (normally Alt).
+    ;
+    ; ES : Indica si Mod1, generalmente Alt, estaba activo.
     return (modifiers & ALT_MASK) != 0

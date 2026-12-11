@@ -10,7 +10,7 @@ comparación de octetos sin signo, orden inverso y conversiones de byte[].
 ```sh
 python3 scripts/build_mem.py
 # Coloca build/mem.lib en el directorio global de bibliotecas del compilador.
-bagron tests/mem/main.bg -o build/mem-test
+bagron tests_aggressive/standard/fixtures/mem/main.bg -o build/mem-test
 ./build/mem-test
 echo $?
 ```

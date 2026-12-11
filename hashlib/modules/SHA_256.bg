@@ -87,14 +87,8 @@ private inline func sha256_load_word(first: byte, second: byte, third: byte, fou
 
 private func sha256_compress(
     block: const byte[64],
-    block_length: Len_t,
-    block_size: Size_t,
     state: uint32[8],
-    state_length: Len_t,
-    state_size: Size_t,
-    schedule: uint32[64],
-    schedule_length: Len_t,
-    schedule_size: Size_t
+    schedule: uint32[64]
 ) void:
     ; EN : Compresses one complete 512-bit SHA-256 block into the state.
     ; The fixed arrays are bounded by their declared extents.
@@ -156,9 +150,7 @@ private func sha256_compress(
     return
 
 public func sha256_block64(
-    data: const byte[64],
-    length: Len_t,
-    element_size: Size_t
+    data: const byte[64]
 ) SHA256Digest:
     ; EN : Hashes exactly one 64-byte message block without generic ingestion.
     ; The fixed padding block removes the byte-at-a-time input and padding loops.
@@ -185,11 +177,7 @@ public func sha256_block64(
 
 public func sha256_prefix64(
     prefix: const byte[64],
-    prefix_length: Len_t,
-    prefix_element_size: Size_t,
-    data: byte[],
-    length: Len_t,
-    element_size: Size_t
+    data: byte[]
 ) SHA256Digest:
     ; EN : Hashes one complete 64-byte prefix followed by arbitrary byte data.
     ; This is used by HMAC to avoid materializing prefix and message together.
@@ -215,9 +203,9 @@ public func sha256_prefix64(
 
     sha256_compress(prefix, state, schedule)
 
-    while offset < length:
+    while offset < data.<len>:
         for slot: uint32 ran (0, 64, 1):
-            if offset < length:
+            if offset < data.<len>:
                 block[slot] = data[offset]
                 block_length = slot + 1
                 offset += 1
@@ -304,9 +292,7 @@ public func sha256_prefix64(
     return result
 
 public func sha256(
-    data: byte[],
-    length: Len_t,
-    element_size: Size_t
+    data: byte[]
 ) SHA256Digest:
     ; EN : Computes the SHA-256 digest of a byte array.
     ; The digest is returned as eight big-endian 32-bit words.
@@ -331,9 +317,9 @@ public func sha256(
     length5: uint8 = 0
     length6: uint8 = 0
     length7: uint8 = 0
-    while offset < length:
+    while offset < data.<len>:
         for slot: uint32 ran (0, 64, 1):
-            if offset < length:
+            if offset < data.<len>:
                 block[slot] = data[offset]
                 block_length = slot + 1
                 offset += 1

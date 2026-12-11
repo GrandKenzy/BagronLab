@@ -1,8 +1,9 @@
 ; Integer arithmetic and number theory. These functions are target-independent.
 
-; EN: Euclid's greatest common divisor, gcd(0,0) = 0.
-; ES: Maximo comun divisor; gcd(0,0) = 0.
 public func gcd(a: uint64, b: uint64) uint64:
+    ; EN : Euclid's greatest common divisor, gcd(0,0) = 0.
+    ;
+    ; ES : Maximo comun divisor; gcd(0,0) = 0.
     left: uint64 = a
     right: uint64 = b
     while right != 0:
@@ -11,10 +12,11 @@ public func gcd(a: uint64, b: uint64) uint64:
         right = remainder
     return left
 
-; EN: Returns false if lcm(a,b) would overflow uint64. Leaves result unchanged.
-; ES: Devuelve false si el minimo comun multiplo desborda uint64.
 @unsafe
 public func lcm_checked(a: uint64, b: uint64, result *: uint64) bool:
+    ; EN : Returns false if lcm(a,b) would overflow uint64. Leaves result unchanged.
+    ;
+    ; ES : Devuelve false si el minimo comun multiplo desborda uint64.
     if a == 0 || b == 0:
         (result) = 0
         return true
@@ -26,15 +28,17 @@ public func lcm_checked(a: uint64, b: uint64, result *: uint64) bool:
     (result) = scaled * b
     return true
 
-; EN: 0 is not a power of two.
-; ES: Cero no es potencia de dos.
 public func is_power_of_two(value: uint64) bool:
+    ; EN : 0 is not a power of two.
+    ;
+    ; ES : Cero no es potencia de dos.
     return value != 0 && (value & (value - 1)) == 0
 
-; EN: Smallest power of two >= value (1 for zero); detects overflow.
-; ES: Menor potencia de dos >= value; comprueba overflow.
 @unsafe
 public func next_power_of_two_checked(value: uint64, result *: uint64) bool:
+    ; EN : Smallest power of two >= value (1 for zero); detects overflow.
+    ;
+    ; ES : Menor potencia de dos >= value; comprueba overflow.
     if value <= 1:
         (result) = 1
         return true
@@ -48,10 +52,11 @@ public func next_power_of_two_checked(value: uint64, result *: uint64) bool:
     (result) = power
     return true
 
-; EN: Exact uint64 factorial for n <= 20; detects overflow for n > 20.
-; ES: Factorial exacto para n <= 20; detecta overflow.
 @unsafe
 public func factorial_checked(value: uint32, result *: uint64) bool:
+    ; EN : Exact uint64 factorial for n <= 20; detects overflow for n > 20.
+    ;
+    ; ES : Factorial exacto para n <= 20; detecta overflow.
     if value > 20:
         return false
     product: uint64 = 1
@@ -63,16 +68,18 @@ public func factorial_checked(value: uint32, result *: uint64) bool:
     (result) = product
     return true
 
-; EN: Overflow-safe modular addition; inputs must be reduced modulo modulus.
-; ES: Suma modular sin overflow, argumentos menores que modulus.
 private func add_mod_reduced(a: uint64, b: uint64, modulus: uint64) uint64:
+    ; EN : Overflow-safe modular addition; inputs must be reduced modulo modulus.
+    ;
+    ; ES : Suma modular sin overflow, argumentos menores que modulus.
     if a >= modulus - b:
         return a - (modulus - b)
     return a + b
 
-; EN: Computes (a*b) modulo m without 64-bit multiplication overflow.
-; ES: Calcula (a*b) modulo m sin desbordar uint64.
 public func mul_mod(a: uint64, b: uint64, modulus: uint64) uint64:
+    ; EN : Computes (a*b) modulo m without 64-bit multiplication overflow.
+    ;
+    ; ES : Calcula (a*b) modulo m sin desbordar uint64.
     if modulus <= 1:
         return 0
     left: uint64 = a % modulus
@@ -86,9 +93,10 @@ public func mul_mod(a: uint64, b: uint64, modulus: uint64) uint64:
             left = add_mod_reduced(left, left, modulus)
     return result
 
-; EN: Computes base^exponent modulo m; returns zero if m == 0.
-; ES: Potencia modular; devuelve cero con modulo cero.
 public func pow_mod(base: uint64, exponent: uint64, modulus: uint64) uint64:
+    ; EN : Computes base^exponent modulo m; returns zero if m == 0.
+    ;
+    ; ES : Potencia modular; devuelve cero con modulo cero.
     if modulus <= 1:
         return 0
     result: uint64 = 1
@@ -102,10 +110,11 @@ public func pow_mod(base: uint64, exponent: uint64, modulus: uint64) uint64:
             factor = mul_mod(factor, factor, modulus)
     return result
 
-; EN: Deterministic Miller-Rabin primality for the entire uint64 domain.
-; Uses the proven seven bases for 64-bit integers.
-; ES: Primalidad determinista Miller-Rabin para uint64 completo.
 public func is_prime(value: uint64) bool:
+    ; EN : Deterministic Miller-Rabin primality for the entire uint64 domain.
+    ; Uses the proven seven bases for 64-bit integers.
+    ;
+    ; ES : Primalidad determinista Miller-Rabin para uint64 completo.
     if value < 2:
         return false
     if value == 2 || value == 3 || value == 5 || value == 7:

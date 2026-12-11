@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -51,6 +52,24 @@ def _run(command: list[str], *, env: dict[str, str]) -> None:
     subprocess.run(command, cwd=ROOT, env=env, check=True)
 
 
+def _ordered_components(libraries: list[str]) -> list[str]:
+    """Build dependencies from every target branch before their consumers."""
+    members = set(libraries)
+    dependencies = {}
+    for name in libraries:
+        source = (ROOT / name / 'main.bg').read_text(encoding='utf-8-sig')
+        dependencies[name] = set(re.findall(r'^\s*library\s+(\w+)\b', source, re.MULTILINE)) & members
+    ordered: list[str] = []
+    remaining = list(libraries)
+    while remaining:
+        ready = [name for name in remaining if dependencies[name] <= set(ordered)]
+        if not ready:
+            raise RuntimeError(f'Cyclic standard-library dependencies: {", ".join(remaining)}')
+        ordered.extend(ready)
+        remaining = [name for name in remaining if name not in ready]
+    return ordered
+
+
 def _publish(staged: dict[Path, Path], output_dir: Path) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.standard-publish.', dir=output_dir) as temporary:
@@ -84,7 +103,12 @@ def build(
     output_dir: Path,
     only: list[str] | None = None,
 ) -> list[Path]:
+    executable = shutil.which(bagron)
+    if executable is None:
+        raise RuntimeError(f'Bagron executable not found: {bagron}')
+    bagron = executable
     name, version, libraries, suite_filename = _read_descriptor()
+    libraries = _ordered_components(libraries)
     if only is not None:
         unknown = set(only) - set(libraries)
         if unknown:

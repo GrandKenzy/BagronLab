@@ -1,0 +1,117 @@
+clause System "auto"
+clause Arch "amd"
+library hashlib as Hash
+import { SHA256Digest } from Hash
+
+@unsafe
+func matches(value: SHA256Digest, words: uint32[]) bool:
+    ; EN : Compares all eight digest words against an independent reference.
+    ;
+    ; ES : Compara las ocho palabras del digest con una referencia independiente.
+    return value.word0 == words[0] && value.word1 == words[1] && value.word2 == words[2] && value.word3 == words[3] && value.word4 == words[4] && value.word5 == words[5] && value.word6 == words[6] && value.word7 == words[7]
+
+@unsafe
+func sha_1() bool:
+    ; EN : Checks SHA-256 at a padding or block boundary.
+    ;
+    ; ES : Comprueba SHA-256 en un límite de padding o de bloque.
+    data: byte[1] = {7}
+    expected: uint32[8] = {0xca358758, 0xf6d27e6c, 0xf4527293, 0x7977a748, 0xfd88391d, 0xb679ceda, 0x7dc7bf1f, 0x5ee879}
+    return matches(Hash.sha256(data), expected)
+
+@unsafe
+func sha_3() bool:
+    ; EN : Checks SHA-256 at a padding or block boundary.
+    ;
+    ; ES : Comprueba SHA-256 en un límite de padding o de bloque.
+    data: byte[3] = {7, 20, 33}
+    expected: uint32[8] = {0x6d971ea, 0xbf544f82, 0x4b3bd883, 0x5721b7e1, 0x486e4f89, 0xbb014db2, 0xb00b6f7b, 0xd08ce53f}
+    return matches(Hash.sha256(data), expected)
+
+@unsafe
+func sha_55() bool:
+    ; EN : Checks SHA-256 at a padding or block boundary.
+    ;
+    ; ES : Comprueba SHA-256 en un límite de padding o de bloque.
+    data: byte[55] = {7, 20, 33, 46, 59, 72, 85, 98, 111, 124, 137, 150, 163, 176, 189, 202, 215, 228, 241, 254, 11, 24, 37, 50, 63, 76, 89, 102, 115, 128, 141, 154, 167, 180, 193, 206, 219, 232, 245, 2, 15, 28, 41, 54, 67, 80, 93, 106, 119, 132, 145, 158, 171, 184, 197}
+    expected: uint32[8] = {0x166cb1ce, 0x48dba01b, 0x7d55341a, 0xe1d847d7, 0x3f24f538, 0xecf4911f, 0x657fba25, 0x5b83d2aa}
+    return matches(Hash.sha256(data), expected)
+
+@unsafe
+func sha_56() bool:
+    ; EN : Checks SHA-256 at a padding or block boundary.
+    ;
+    ; ES : Comprueba SHA-256 en un límite de padding o de bloque.
+    data: byte[56] = {7, 20, 33, 46, 59, 72, 85, 98, 111, 124, 137, 150, 163, 176, 189, 202, 215, 228, 241, 254, 11, 24, 37, 50, 63, 76, 89, 102, 115, 128, 141, 154, 167, 180, 193, 206, 219, 232, 245, 2, 15, 28, 41, 54, 67, 80, 93, 106, 119, 132, 145, 158, 171, 184, 197, 210}
+    expected: uint32[8] = {0x1bfb069c, 0xb406b899, 0xa507a8a0, 0xc5d721c, 0x207463d6, 0x3e313b6d, 0xd994ce67, 0xcb46cc13}
+    return matches(Hash.sha256(data), expected)
+
+@unsafe
+func sha_63() bool:
+    ; EN : Checks SHA-256 at a padding or block boundary.
+    ;
+    ; ES : Comprueba SHA-256 en un límite de padding o de bloque.
+    data: byte[63] = {7, 20, 33, 46, 59, 72, 85, 98, 111, 124, 137, 150, 163, 176, 189, 202, 215, 228, 241, 254, 11, 24, 37, 50, 63, 76, 89, 102, 115, 128, 141, 154, 167, 180, 193, 206, 219, 232, 245, 2, 15, 28, 41, 54, 67, 80, 93, 106, 119, 132, 145, 158, 171, 184, 197, 210, 223, 236, 249, 6, 19, 32, 45}
+    expected: uint32[8] = {0xf7191804, 0xfb70f054, 0x952e8315, 0x48291633, 0xb7a1f300, 0xf0f4d877, 0xf38d995e, 0xd4ce274b}
+    return matches(Hash.sha256(data), expected)
+
+@unsafe
+func sha_64() bool:
+    ; EN : Checks SHA-256 at a padding or block boundary.
+    ;
+    ; ES : Comprueba SHA-256 en un límite de padding o de bloque.
+    data: byte[64] = {7, 20, 33, 46, 59, 72, 85, 98, 111, 124, 137, 150, 163, 176, 189, 202, 215, 228, 241, 254, 11, 24, 37, 50, 63, 76, 89, 102, 115, 128, 141, 154, 167, 180, 193, 206, 219, 232, 245, 2, 15, 28, 41, 54, 67, 80, 93, 106, 119, 132, 145, 158, 171, 184, 197, 210, 223, 236, 249, 6, 19, 32, 45, 58}
+    expected: uint32[8] = {0x2d91cac9, 0x246ea9f1, 0x1939b473, 0x8360f0c, 0x8e8be87d, 0xb686dc3c, 0x1d1dcbf9, 0x1eb054cf}
+    return matches(Hash.sha256(data), expected)
+
+@unsafe
+func sha_65() bool:
+    ; EN : Checks SHA-256 at a padding or block boundary.
+    ;
+    ; ES : Comprueba SHA-256 en un límite de padding o de bloque.
+    data: byte[65] = {7, 20, 33, 46, 59, 72, 85, 98, 111, 124, 137, 150, 163, 176, 189, 202, 215, 228, 241, 254, 11, 24, 37, 50, 63, 76, 89, 102, 115, 128, 141, 154, 167, 180, 193, 206, 219, 232, 245, 2, 15, 28, 41, 54, 67, 80, 93, 106, 119, 132, 145, 158, 171, 184, 197, 210, 223, 236, 249, 6, 19, 32, 45, 58, 71}
+    expected: uint32[8] = {0xd0c7d328, 0x39006da5, 0x94139cfa, 0x302b1e47, 0x8c238355, 0x573c8007, 0x9aa4be0a, 0x94621c56}
+    return matches(Hash.sha256(data), expected)
+
+@unsafe
+func sha_120() bool:
+    ; EN : Checks SHA-256 at a padding or block boundary.
+    ;
+    ; ES : Comprueba SHA-256 en un límite de padding o de bloque.
+    data: byte[120] = {7, 20, 33, 46, 59, 72, 85, 98, 111, 124, 137, 150, 163, 176, 189, 202, 215, 228, 241, 254, 11, 24, 37, 50, 63, 76, 89, 102, 115, 128, 141, 154, 167, 180, 193, 206, 219, 232, 245, 2, 15, 28, 41, 54, 67, 80, 93, 106, 119, 132, 145, 158, 171, 184, 197, 210, 223, 236, 249, 6, 19, 32, 45, 58, 71, 84, 97, 110, 123, 136, 149, 162, 175, 188, 201, 214, 227, 240, 253, 10, 23, 36, 49, 62, 75, 88, 101, 114, 127, 140, 153, 166, 179, 192, 205, 218, 231, 244, 1, 14, 27, 40, 53, 66, 79, 92, 105, 118, 131, 144, 157, 170, 183, 196, 209, 222, 235, 248, 5, 18}
+    expected: uint32[8] = {0xb2b995b8, 0x4fc277d6, 0x3e13b96e, 0x5e7d94e4, 0xb0392761, 0xf43a48ba, 0x9d875e11, 0xa51b7cb3}
+    return matches(Hash.sha256(data), expected)
+
+@unsafe
+func main() int32:
+    ; EN : Checks independent SHA-256, HMAC, CRC-32 and FNV-1a vectors.
+    ;
+    ; ES : Comprueba vectores independientes de SHA-256, HMAC, CRC-32 y FNV-1a.
+    if not sha_1():
+        return 1
+    if not sha_3():
+        return 2
+    if not sha_55():
+        return 3
+    if not sha_56():
+        return 4
+    if not sha_63():
+        return 5
+    if not sha_64():
+        return 6
+    if not sha_65():
+        return 7
+    if not sha_120():
+        return 8
+    key: byte[20] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11}
+    message: byte[8] = {72, 105, 32, 84, 104, 101, 114, 101}
+    expected: uint32[8] = {0xb0344c61, 0xd8db3853, 0x5ca8afce, 0xaf0bf12b, 0x881dc200, 0xc9833da7, 0x26e9376c, 0x2e32cff7}
+    if not matches(Hash.hmac_sha256(key, message), expected):
+        return 9
+    digits: byte[9] = {49,50,51,52,53,54,55,56,57}
+    if Hash.crc32(digits) != 0xCBF43926:
+        return 10
+    abc: byte[3] = {97,98,99}
+    if Hash.fnv1a32(abc) != 0x1A47E90B || Hash.fnv1a64(abc) != 0xE71FA2190541574B:
+        return 11
+    return 0

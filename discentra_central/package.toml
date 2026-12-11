@@ -9,7 +9,7 @@ license = "MIT"
 
 [author]
 name = "Discentra Community"
-signature = ""
+signature = "sha256:9df034a9bdd493038ae5cc51561faa0f182268eaf75bb9479f82ab9c775fa976"
 
 [target]
 system = "all"

@@ -8,7 +8,7 @@ clause Arch "amd"
 #else
 clause System "auto"
 clause Arch "amd"
-#end
+#endif
 library mmap as MM
 import { Mapping } from MM
 

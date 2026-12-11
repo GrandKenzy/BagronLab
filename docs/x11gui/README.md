@@ -88,7 +88,7 @@ python3 scripts/build_x11gui.py
 bagron verify build/x11gui.lib
 
 # Instalar x11gui.lib para la prueba de un consumidor externo.
-bagron tests/x11gui/smoke.bg -o build/x11gui-check
+bagron tests_aggressive/standard/fixtures/x11gui/smoke.bg -o build/x11gui-check
 xvfb-run -a ./build/x11gui-check
 ```
 
