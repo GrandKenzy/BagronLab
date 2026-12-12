@@ -7,7 +7,7 @@ func print_hexu64(value: uint64) void:
 
     while true:
         digit = (value >> shift) & 15
-        IO.print_char(HexDigits[digit], false)
+        IO.print(HexDigits[digit])
 
         if shift == 0:
             break
@@ -23,7 +23,7 @@ func print_hex64(value: int64) void:
 
     while true:
         digit = (value >> shift) & 15
-        IO.print_char(HexDigits[digit], false)
+        IO.print(HexDigits[digit])
 
         if shift == 0:
             break

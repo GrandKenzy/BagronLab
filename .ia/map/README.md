@@ -48,6 +48,19 @@ Portable lib1 manifests currently record the packaging host, so build and test
 the suite separately on Windows and Linux; do not label one host's archive as
 an Android build of its portable components.
 
+## Generic output
+
+`io/modules/output.bg` exposes `print<T>` and `println<T>` with Bagron's
+argument inference and compile-time `type_is` selection. Formatting remains
+native Bagron code; the compiler has no IO-specific formatting intrinsic.
+Private formatters preserve the distinct isize/usize conversion contracts.
+`write_byte`, `write_chars` and `write_buffer` remain the explicit byte APIs.
+The old public `print_*` names were removed with the user's approval.
+Generic array/buffer parameters borrow storage and preserve hidden lengths;
+unsupported types produce a `compile_error` diagnostic. The standard native
+runner checks exact output, integer boundaries, NUL handling, buffer reuse,
+empty lines and flushing across the 4096-byte output buffer.
+
 ## Native dependencies
 
 Linux memory/files/process primitives remain raw syscalls. Existing optional

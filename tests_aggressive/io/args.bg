@@ -2,7 +2,7 @@
 clause System "windows"
 clause Arch "amd"
 library io as IO
-import { arg_count, arg_copy, flush, print_chars } from IO
+import { arg_count, arg_copy, flush, println } from IO
 
 @unsafe
 func main() int32:
@@ -18,6 +18,6 @@ func main() int32:
     if copied == 0:
         return 2
 
-    print_chars(argument, true)
+    println(argument)
     flush()
     return 0

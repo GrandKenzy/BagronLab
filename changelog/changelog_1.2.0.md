@@ -1,5 +1,20 @@
 # Changelog 1.2.0
 
+## Generic standard output
+
+- `io.print(value)` and `io.println(value)` infer the value's type. They accept
+  chains, borrowed character arrays and buffers, characters, booleans and the
+  built-in integers, including `isize`, `usize` and `byte`.
+- Replace `print_int(value, false)`, `print_chars(value, false)` and the other
+  typed print variants with `print(value)`; use `println(value)` for a newline.
+  The old typed print names have been removed. Explicit calls such as
+  `print<int32>(value)` remain available.
+- `println` emits one newline even for empty text. Character arrays and buffers
+  stop at NUL within their bounds; `write_*` retain their exact byte contracts.
+  Unsupported printable types are rejected during compilation.
+- Standard suite 0.1.1 requires the generic inference and type-selection
+  features in Bagron 0.1.1 development.
+
 ## Standard library migration
 
 - Migrate `hashlib`, `io`, `math`, `mem`, `mmap`, `os`, `string`, `time` and

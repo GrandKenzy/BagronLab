@@ -1,0 +1,17 @@
+#if OS, "windows"
+clause System "windows"
+#else
+clause System "linux"
+#endif
+clause Arch "amd"
+library io as IO
+
+@unsafe
+func main() int32:
+    ; EN : Requires a compile-time diagnostic for an unsupported printable type.
+    ;
+    ; ES : Exige un diagnóstico al compilar un tipo no admitido para impresión.
+    value: double = 1.5
+    IO.println(value)
+    IO.flush()
+    return 0

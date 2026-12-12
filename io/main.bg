@@ -25,13 +25,6 @@ import { input } from input
 import {
     flush,
     print,
-    print_bool,
-    print_buffer,
-    print_char,
-    print_chars,
-    print_int,
-    print_size,
-    print_uint,
     println,
     write_buffer,
     write_byte,

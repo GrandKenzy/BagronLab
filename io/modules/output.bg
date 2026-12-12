@@ -43,6 +43,7 @@ private func _write_direct(data *: void, count: usize) void:
 
 @unsafe
 private func _flush_stdout() void:
+    ; Writes pending bytes and resets the buffered byte count.
     if stdout_position == 0:
         return
     _write_direct($stdout_buffer[0], stdout_position)
@@ -71,7 +72,7 @@ private func _append_chain(
 
 @unsafe
 private func _append_chars(
-    buffer: char[],
+    buffer: const char[],
     count: usize
 ) void:
     ; EN : Appends a bounded character array to the buffered stdout stream.
@@ -91,7 +92,7 @@ private func _append_chars(
 
 @unsafe
 private func _append_chars_at(
-    buffer: char[],
+    buffer: const char[],
     start: usize,
     count: usize
 ) void:
@@ -120,7 +121,7 @@ private inline func _append_line_break() void:
 
 @unsafe
 public func write_chars(
-    buffer: char[],
+    buffer: const char[],
     count: usize,
     nl: bool
 ) void:
@@ -138,7 +139,7 @@ public func write_chars(
     return
 
 @unsafe
-public func print(text: chain) void:
+private func _print_chain(text: chain) void:
     ; EN : Appends a NUL-terminated chain without its terminator.
     ;
     ; ES : Agrega una cadena terminada en NUL sin su terminador.
@@ -151,15 +152,6 @@ public func print(text: chain) void:
     return
 
 @unsafe
-public inline func println(text: chain) void:
-    ; EN : Prints a chain followed by a newline.
-    ;
-    ; ES : Imprime una cadena seguida de un salto de línea.
-    print(text)
-    print("\n")
-    return
-
-@unsafe
 public inline func flush() void:
     ; EN : Flushes buffered stdout to the native handle.
     ;
@@ -167,33 +159,30 @@ public inline func flush() void:
     _flush_stdout()
 
 @unsafe
-public inline func print_char(value: char, nl: bool) void:
+private inline func _print_char(value: char) void:
     ; EN : Prints one character.
     ;
     ; ES : Imprime un carácter.
     buffer: char[2]
     buffer[0] = value
     buffer[1] = "\0"
-    write_chars(buffer, 1, nl)
+    write_chars(buffer, 1, false)
     return
 
 @unsafe
-public inline func print_bool(value: bool, nl: bool) void:
+private inline func _print_bool(value: bool) void:
     ; EN : Prints a boolean as true or false.
     ;
     ; ES : Imprime un booleano como true o false.
     if value:
-        print("true")
+        _print_chain("true")
     else:
-        print("false")
-    if nl:
-        _append_line_break()
+        _print_chain("false")
     return
 
 @unsafe
-public func print_chars(
-    buffer: char[],
-    nl: bool
+private func _print_chars(
+    buffer: const char[]
 ) void:
     ; EN : Prints a character array up to its first NUL byte.
     ;
@@ -205,12 +194,10 @@ public func print_chars(
         count += 1
     if count > 0:
         _append_chars(buffer, count)
-    if nl:
-        _append_line_break()
     return
 
 @unsafe
-public func print_buffer(data: buffer[], nl: bool) void:
+private func _print_buffer(data: buffer[]) void:
     ; EN : Writes a byte buffer as NUL-terminated text.
     ;
     ; ES : Escribe un buffer de bytes como texto terminado en NUL.
@@ -220,7 +207,7 @@ public func print_buffer(data: buffer[], nl: bool) void:
     count: usize = 0
     while count < data.<len> && data[count] != 0:
         count += 1
-    write_buffer(data, count, nl)
+    write_buffer(data, count, false)
     return
 
 @unsafe
@@ -386,40 +373,57 @@ private func _print_isize(value: isize) void:
     return
 
 @unsafe
-private inline func _print_usize_value(value: usize) void:
-    ; EN : Prints a target-sized unsigned value.
+public func print<T>(value: T) void:
+    ; EN : Prints text, one character, a boolean or a built-in integer without a newline.
+    ; Character arrays and buffers are borrowed and stop at their first NUL byte.
+    ; Unsupported types are rejected at compile time. Call flush to publish pending output.
     ;
-    ; ES : Imprime un valor unsigned del tamaño del target.
-    _print_usize(value)
+    ; ES : Imprime texto, un carácter, un booleano o un entero incorporado sin salto de línea.
+    ; Los arrays de caracteres y buffers se prestan y terminan en su primer byte NUL.
+    ; Los tipos no admitidos se rechazan al compilar. Usa flush para vaciar la salida pendiente.
+    if type_is<T, chain>():
+        _print_chain(value)
+    elif type_is<T, char>():
+        _print_char(value)
+    elif type_is<T, bool>():
+        _print_bool(value)
+    elif type_is<T, char[]>():
+        _print_chars(value)
+    elif type_is<T, buffer[]>():
+        _print_buffer(value)
+    elif type_is<T, int8>():
+        _print_int64(value)
+    elif type_is<T, int16>():
+        _print_int64(value)
+    elif type_is<T, int32>():
+        _print_int64(value)
+    elif type_is<T, int64>():
+        _print_int64(value)
+    elif type_is<T, isize>():
+        _print_isize(value)
+    elif type_is<T, uint8>():
+        _print_uint64(value)
+    elif type_is<T, uint16>():
+        _print_uint64(value)
+    elif type_is<T, uint32>():
+        _print_uint64(value)
+    elif type_is<T, uint64>():
+        _print_uint64(value)
+    elif type_is<T, usize>():
+        _print_usize(value)
+    elif type_is<T, byte>():
+        _print_uint64(value as uint8)
+    else:
+        compile_error("IO.print: unsupported type; expected text, char, bool or a built-in integer")
     return
 
 @unsafe
-public inline func print_int(value: isize, nl: bool) void:
-    ; EN : Prints a target-sized signed integer.
+public func println<T>(value: T) void:
+    ; EN : Prints a supported value followed by exactly one newline, including empty text.
+    ; Text storage remains borrowed. Buffered output is published by flush.
     ;
-    ; ES : Imprime un entero signed del tamaño del target.
-    _print_isize(value)
-    if nl:
-        _append_line_break()
-    return
-
-@unsafe
-public inline func print_uint(value: usize, nl: bool) void:
-    ; EN : Prints a target-sized unsigned integer.
-    ;
-    ; ES : Imprime un entero unsigned del tamaño del target.
-    _print_usize_value(value)
-    if nl:
-        _append_line_break()
-    return
-
-@unsafe
-public inline func print_size(value: usize, nl: bool) void:
-    ; EN : Prints a size value when its element width is supported.
-    ;
-    ; ES : Imprime un valor de tamaño cuando su ancho de elemento es compatible.
-    if value.<size> == 4 || value.<size> == 8:
-        _print_usize_value(value)
-    if nl:
-        _append_line_break()
+    ; ES : Imprime un valor admitido seguido de un salto de línea, incluso si el texto está vacío.
+    ; El almacenamiento de texto sigue prestado. flush vacía la salida almacenada.
+    print(value)
+    _append_line_break()
     return

@@ -74,3 +74,36 @@ Android used NDK 30.0.16248370. No device or emulator was connected, so Android
 runtime execution was not tested. The other components were validated on
 their Windows/Linux hosts; this run does not claim Android portability for
 the entire suite.
+
+## Validation on 2026-12-12
+
+Standard 0.1.1 was rebuilt on native Windows x64 and Ubuntu WSL x64 with
+Bagron's generic inference and type selection changes. The new IO fixtures
+cover every supported print type, integer limits, const character arrays,
+borrowed buffers, embedded NUL bytes, empty lines, and an output larger than
+the 4096-byte buffer. An unsupported floating-point value fails compilation.
+
+| Check | Result |
+| --- | --- |
+| Windows standard runner | 14 passed; X11 skipped |
+| Linux standard runner | 15 passed, including X11 |
+| Compiler quick `tests/` | 87 tests, 2 skipped |
+| Compiler generic, array, ownership, class and extern native regressions | 61 passed |
+| Compiler installer tests (`tests/light/test_installer.py`) | 38 passed, 1 skipped |
+| Compiler prepared-release tests (`tests/light/test_release_payload.py`) | 11 passed |
+
+The compiler's combined `tests/light` run encountered Windows temporary-file
+cleanup errors in installer tests. Those installer and prepared-release files
+passed separately. The other light tests and the targeted native regressions
+passed. The full aggressive compiler directory and Android runtime were not
+executed for this IO change.
+
+The Windows artifacts in root `build/` match the tested packages byte for
+byte; hostutils refreshed the local Central metadata. The Linux packages are
+kept in `build/io-generics-validation/linux-final/` for host-specific checks.
+Archive SHA-256 values:
+
+```text
+Windows 1bfad166dd252447d84bab81311bd5c37f32cd74b5cd3940cec53d1a3547d550
+Linux   26b59da7831a73cea256504061e02b6ae5d2c4a9a4c213836dc82059d4bfc101
+```

@@ -1,0 +1,74 @@
+#if OS, "windows"
+clause System "windows"
+#else
+clause System "linux"
+#endif
+clause Arch "amd"
+library io as IO
+
+@unsafe
+func main() int32:
+    ; EN : Exercises generic text output, integer boundaries and borrowed storage.
+    ;
+    ; ES : Comprueba salida genérica de texto, límites enteros y almacenamiento prestado.
+    letter: char = "Z"
+    IO.print("head|")
+    IO.print(letter)
+    IO.print("|")
+    IO.print(true)
+    IO.print("|")
+    IO.println(false)
+    IO.println("áβ")
+    i8: int8 = -128
+    i16: int16 = -32768
+    i32: int32 = -2147483648
+    i64: int64 = -9223372036854775808
+    signed_size: isize = -9223372036854775808
+    u8: uint8 = 255
+    u16: uint16 = 65535
+    u32: uint32 = 4294967295
+    u64: uint64 = 18446744073709551615
+    unsigned_size: usize = 18446744073709551615
+    octet: byte = 255
+    IO.println(i8)
+    IO.println(i16)
+    IO.println(i32)
+    IO.println(i64)
+    IO.println(signed_size)
+    IO.println(u8)
+    IO.println(u16)
+    IO.println(u32)
+    IO.println(u64)
+    IO.println(unsigned_size)
+    IO.println(octet)
+    IO.println<int32>(0)
+    text: char[8] = "array"
+    IO.println(text)
+    immutable: const char[8] = "const"
+    IO.println(immutable)
+    full: char[3]
+    full[0] = "e"
+    full[1] = "n"
+    full[2] = "d"
+    IO.println(full)
+    IO.println("")
+    empty: char[1] = ""
+    IO.println(empty)
+    data: buffer[4] = 0
+    IO.println(data)
+    data[0] = 98
+    data[1] = 117
+    data[2] = 102
+    IO.println(data)
+    data[0] = 66
+    IO.println(data)
+    IO.write_buffer(data, 4, true)
+    IO.write_byte(0, false)
+    IO.println("A\0B")
+    Del data
+    large: char[4101]
+    for index: uint32 ran (0, 4100, 1):
+        large[index] = "x"
+    IO.println(large)
+    IO.flush()
+    return 0

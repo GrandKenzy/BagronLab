@@ -58,8 +58,11 @@ bagron package install standard
 ```
 
 El constructor valida todos los componentes antes de actualizar `build/`.
-Usa un compilador con las correcciones de interoperabilidad y paso de arrays
-en constructores de Bagron 0.1.1 en desarrollo. Construye el grupo por separado
+La suite 0.1.1 requiere un compilador con inferencia de generics, `type_is` y
+`compile_error`, además de las correcciones de interoperabilidad y paso de
+arrays en constructores de Bagron 0.1.1 en desarrollo. El compilador instalado
+de desarrollo todavía puede identificarse como 0.1.0; la release 0.1.0 sin
+estas capacidades no basta. Construye el grupo por separado
 en Windows y Linux: los paquetes condicionales registran el sistema elegido
 al empaquetar. El componente Android conserva su target AArch64/API 35;
 esto no convierte el resto de componentes en paquetes Android.
@@ -82,15 +85,26 @@ de tiempo y utilidades de memoria. `windows` y `linuxbl` siguen siendo la
 fuente de verdad de sus respectivas ABI; el nombre de grupo `standard` no es
 una libc ni un reemplazo de las librerías nativas.
 
-En `io`, `print` y `println` conservan sus firmas actuales. Las demás funciones
-de salida reciben directamente un parámetro obligatorio `nl: bool`: al pasar
-`true` agregan un salto de línea y al pasar `false` continúan en la misma línea.
-No existen funciones separadas `newline` ni `println_*`.
+En `io`, `print(valor)` y `println(valor)` infieren el tipo del argumento.
+Aceptan `chain`, `char[]`, `buffer[]`, `char`, `bool` y los enteros incorporados
+de 8 a 64 bits, incluidos `isize`, `usize` y `byte`. `print` no añade un salto
+de línea; `println` añade uno, también para texto vacío. Los flotantes y otros
+tipos no admitidos producen un error de compilación.
+
+Sustituye `print_int(x, false)` o `print_chars(x, false)` por `print(x)`, y sus
+variantes con `true` por `println(x)`. Los nombres públicos `print_bool`,
+`print_buffer`, `print_char`, `print_chars`, `print_int`, `print_size` y
+`print_uint` se han retirado. La forma explícita `print<int32>(x)` sigue siendo
+válida. Usa `flush()` para vaciar la salida pendiente.
 
 `io.write_buffer` escribe exactamente el número de bytes indicado de un
 `buffer[]`, incluidos los ceros internos. El buffer se presta durante la
-llamada; `count` no puede superar su longitud dinámica. `print_buffer` conserva
-la semántica de texto terminado en NUL.
+llamada; `count` no puede superar su longitud dinámica. `print(buffer)` y
+`print(char_array)` conservan la semántica de texto terminado en NUL y nunca
+leen fuera de su capacidad. `print(chain)` escribe su contenido completo salvo
+el terminador final. `byte` se imprime como número decimal; `write_byte` escribe
+el byte crudo, incluido cero. Las funciones `write_*` conservan su parámetro
+obligatorio `nl: bool`.
 
 `io.arg_count()` devuelve el número de argumentos del proceso actual, incluida
 la ruta del ejecutable en el índice cero. `io.arg_copy(index, buffer)` copia un

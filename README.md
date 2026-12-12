@@ -45,6 +45,13 @@ remain outside it.
 
 ## Tooling
 
+`standard` 0.1.1 simplifies output to `IO.print(value)` and
+`IO.println(value)`, with inferred text, character, boolean and integer types.
+The former typed `print_*` exports are replaced by these two functions.
+Use `IO.write_byte`, `IO.write_chars` or `IO.write_buffer` for raw bytes.
+This version requires Bagron's 0.1.1 development generic inference and
+compile-time type selection. See `docs/standard/README.md` for examples.
+
 Use the installed Bagron compiler from this repository:
 
 ```text

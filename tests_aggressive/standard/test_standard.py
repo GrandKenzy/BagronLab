@@ -125,6 +125,19 @@ class StandardTests(unittest.TestCase):
     def test_io_arguments(self):
         self.run_fixture('io/args.bg', args=('suite-argument',), expected=b'suite-argument\n')
 
+    def test_io_generic_printing(self):
+        expected = (
+            'head|Z|true|false\náβ\n'
+            '-128\n-32768\n-2147483648\n-9223372036854775808\n-9223372036854775808\n'
+            '255\n65535\n4294967295\n18446744073709551615\n18446744073709551615\n255\n0\n'
+            'array\nconst\nend\n\n\n\nbuf\nBuf\nBuf\0\n\0A\0B\n'
+        ).encode('utf-8') + b'x' * 4100 + b'\n'
+        self.run_fixture('io/printing.bg', expected=expected)
+
+    def test_io_rejects_unsupported_print_type(self):
+        with self.assertRaisesRegex(AssertionError, 'IO.print: unsupported type'):
+            self.compile('io/unsupported.bg')
+
     @unittest.skipUnless(sys.platform == 'linux', 'X11 runtime requires Linux')
     def test_x11_events_and_keyboard(self):
         xvfb = os.environ.get('XVFB') or shutil.which('Xvfb')
