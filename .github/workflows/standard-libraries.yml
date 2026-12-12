@@ -31,6 +31,7 @@ jobs:
           repository: GrandKenzy/Bagron
           ref: cbdb9220832b788d5701b48144676ae1ae1aa466
           path: bagron-compiler
+          ssh-key: ${{ secrets.BAGRON_DEPLOY_KEY }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
