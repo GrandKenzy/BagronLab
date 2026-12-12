@@ -43,6 +43,8 @@ def _read_descriptor() -> tuple[str, str, list[str], str]:
     ):
         raise RuntimeError('The suite descriptor must declare a name, version, artifact and unique libraries.')
     for library in libraries:
+        if Path(library).name != library or library in {'.', '..'} or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', library):
+            raise RuntimeError(f'Unsafe suite component name: {library}')
         if not (ROOT / library / 'main.bg').is_file():
             raise RuntimeError(f'The suite component source is missing: {library}/main.bg')
     return name, version, libraries, filename
@@ -58,7 +60,11 @@ def _ordered_components(libraries: list[str]) -> list[str]:
     dependencies = {}
     for name in libraries:
         source = (ROOT / name / 'main.bg').read_text(encoding='utf-8-sig')
-        dependencies[name] = set(re.findall(r'^\s*library\s+(\w+)\b', source, re.MULTILINE)) & members
+        declared = set(re.findall(r'^\s*library\s+(\w+)\b', source, re.MULTILINE))
+        omitted = {item for item in declared - members if (ROOT / item / 'main.bg').is_file()}
+        if omitted:
+            raise RuntimeError(f'{name} requires suite component(s) omitted from package.toml: {", ".join(sorted(omitted))}')
+        dependencies[name] = declared & members
     ordered: list[str] = []
     remaining = list(libraries)
     while remaining:

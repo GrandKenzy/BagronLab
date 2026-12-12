@@ -83,7 +83,7 @@ class StandardTests(unittest.TestCase):
                 self.assertTrue(info['exports'], name)
         with zipfile.ZipFile(self.artifacts / self.suite_name) as archive:
             manifest = json.loads(archive.read('suite.json'))
-            self.assertEqual('standard', manifest['name'])
+            self.assertEqual(_read_descriptor()[0], manifest['name'])
             self.assertEqual(self.version, manifest['version'])
             self.assertEqual(set(self.members), {item['name'] for item in manifest['components']})
             for item in manifest['components']:

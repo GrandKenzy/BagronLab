@@ -1,0 +1,84 @@
+name: Standard libraries
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  standard:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout BagronLab
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout tested Bagron compiler
+        uses: actions/checkout@v4
+        with:
+          repository: GrandKenzy/Bagron
+          ref: cbdb9220832b788d5701b48144676ae1ae1aa466
+          path: bagron-compiler
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install native build and X11 tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang-18 lld-18 xvfb xauth x11-xkb-utils libx11-6 libcurl4
+          '/usr/lib/llvm-18/bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Install LLVM tools
+        if: runner.os == 'Windows'
+        run: |
+          choco install llvm --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'LLVM installation failed' }
+          'C:\Program Files\LLVM\bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Install Android NDK for ELF validation
+        if: runner.os == 'Linux'
+        run: |
+          $sdkRoot = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { $env:ANDROID_SDK_ROOT }
+          if (-not $sdkRoot) { throw 'Android SDK is unavailable' }
+          & (Join-Path $sdkRoot 'cmdline-tools/latest/bin/sdkmanager') 'ndk;28.2.13676358'
+          if ($LASTEXITCODE -ne 0) { throw 'NDK installation failed' }
+          "ANDROID_NDK_HOME=$(Join-Path $sdkRoot 'ndk/28.2.13676358')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Install the pinned compiler
+        run: |
+          $compilerRoot = Join-Path $env:RUNNER_TEMP 'Bagron'
+          python bagron-compiler/installer.py --local --target $compilerRoot
+          if ($LASTEXITCODE -ne 0) { throw 'Bagron installation failed' }
+          "BAGRON_ROOT=$compilerRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          (Join-Path $compilerRoot 'bin') | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Validate manifest and build all listed components
+        run: |
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { throw 'Manifest tests failed' }
+          python scripts/build_standard.py --output-dir build/ci-standard
+          if ($LASTEXITCODE -ne 0) { throw 'Standard build failed' }
+      - name: Run complete native standard and platform suites
+        run: |
+          $env:STANDARD_ARTIFACTS = (Resolve-Path 'build/ci-standard').Path
+          python -m unittest discover -s tests_aggressive/standard -v
+          if ($LASTEXITCODE -ne 0) { throw 'Standard integration failed' }
+          python -m unittest discover -s tests_aggressive/platform_libraries -v
+          if ($LASTEXITCODE -ne 0) { throw 'Platform integration failed' }
+      - name: Upload verified host artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: standard-1.2.0-${{ runner.os }}
+          path: build/ci-standard/
+          if-no-files-found: error

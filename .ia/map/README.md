@@ -27,6 +27,10 @@
 branch, builds against isolated packages and publishes only after the full
 suite is valid. `tests_aggressive/standard` owns the native fixtures and runner;
 it covers portable APIs on Windows/Linux and X11 under a private Xvfb display.
+`discentra_central/package.toml` is the only TOML and the closed component list;
+`manifest.json` records generated package integrity for Central. Unlisted
+source folders are not distributed. CI builds the list on Windows and Linux,
+with an Android NDK ELF check on Linux.
 The Windows `os.close_file` wrapper consumes its opaque handle. `File.close`
 retains its idempotent class API. Output obtains a fresh borrowed stdout handle
 for each native write, so it also follows process redirection.

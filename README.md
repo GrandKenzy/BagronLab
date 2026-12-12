@@ -45,12 +45,12 @@ remain outside it.
 
 ## Tooling
 
-`standard` 0.1.1 simplifies output to `IO.print(value)` and
+`standard` 1.2.0 simplifies output to `IO.print(value)` and
 `IO.println(value)`, with inferred text, character, boolean and integer types.
 The former typed `print_*` exports are replaced by these two functions.
 Use `IO.write_byte`, `IO.write_chars` or `IO.write_buffer` for raw bytes.
 This version requires Bagron's 0.1.1 development generic inference and
-compile-time type selection. See `docs/standard/README.md` for examples.
+compile-time type selection. See `docs/README.md` for examples.
 
 Use the installed Bagron compiler from this repository:
 
@@ -68,15 +68,10 @@ repositories clean without local nested `libs/` directories.
 
 ## Central integration (`discentra_central/`)
 
-As a hosting monorepo for the standard library group, `BagronLab` centralizes
-
-package declarations and cryptographic manifests under `discentra_central/`:
-
-- `discentra_central/package.toml`: The single Central identity, `standard`, its shared version, and component list.
-
-- `discentra_central/packages.toml`: One Central package entry for `standard`.
-
-- `discentra_central/manifest.toml`: Integrity metadata for the distribution archive.
+`discentra_central/package.toml` is the only TOML in this repository. It declares
+the `standard` package, the shared version and the exact component list.
+`discentra_central/manifest.json` holds generated integrity metadata for Central.
+Folders absent from the TOML are excluded from the suite and CI artifacts.
 
 > [!NOTE]
 > All twelve components use the current Bagron compiler-member and explicit
@@ -86,7 +81,7 @@ package declarations and cryptographic manifests under `discentra_central/`:
 
 ## Library packages
 
-`lib1` is the recommended package format for each BagronLab library component. It preserves
+`lib1` is the package format for each BagronLab library component. It preserves
 validated Bagron source, frontend metadata, symbols, and the information needed
 for consumers to inspect and revalidate the package:
 
@@ -126,7 +121,7 @@ The Central package `standard` contains these independent components:
 `standard` is a Central group name, not a compiler library or a source tree.
 Its distribution archive is only a transport envelope; after installation,
 each component remains a separate `.lib` file with its own import name.
-`types/`, `net/`, and `Brixel/` are not members of this group.
+`types/`, `Diagnostics/`, `net/`, and `Brixel/` are not members of this group.
 
 Build on the intended Windows or Linux host: conditional source packages
 record that host's selected target. Android's native component retains its
@@ -158,8 +153,7 @@ public func read_bytes(...) bool:
 ```
 
 Document the contract, ownership, units, error result, target limitations, and
-whether the function is unsafe. Keep library-specific API documentation under
-`docs/<library>/`; do not move it into the general Bagron documentation.
+whether the function is unsafe. Keep all library API documentation together in `docs/README.md`, separate from the compiler language documentation.
 
 ## Native boundaries
 
@@ -176,90 +170,6 @@ For `os`, `path.bg` performs path analysis and normalization without opening
 descriptors, while `file.bg` owns file and directory operations. Target clauses
 belong in each library's `main.bg`; modules inherit the selected target.
 
-## Documentation map
+## Library guide
 
-- `docs/linuxbl/` documents Linux compatibility APIs.
-- `docs/windows/` documents the Windows native API.
-- `docs/string/` documents the consolidated string API and alphabet constants.
-- `docs/standard/` documents the Central group, shared version, and installation.
-
-When adding a library, create its documentation directory under `docs/` and
-keep the public API, target assumptions, ownership rules, and validation
-commands there.
-
-## Mem library (0.1.0)
-
-`mem/` now provides portable, allocation-free buffer and byte-array
-utilities, including checked fill, zero, copy, overlap-safe moves,
-comparisons, search, reverse, and byte[]/buffer[] conversion. The original
-microbenchmark was moved to `mem/benchmarks/`.
-
-Use `python scripts/build_standard.py` to build every component with the shared
-version and create `build/standard.bgsuite`. Component helper scripts build one
-individual `.lib` using that same version; they do not update Central metadata.
-See `docs/mem/README.md` and `tests_aggressive/standard/fixtures/mem/README.md` for contracts and tests.
-
-## mmap library (0.1.0)
-
-`mmap/` now contains a portable `Mapping` class for anonymous private
-virtual-memory pages with checked byte/buffer access, read-only protection,
-read/write restoration, and explicit release.
-
-Linux uses `linuxbl` (`mmap`/`munmap`/`mprotect`); Windows uses
-`VirtualAlloc`/`VirtualFree`/`VirtualProtect` through `windows`.
-The native helpers live in the respective platform libraries, not in `mmap`.
-The Linux AMD64 runtime passed the regression suite, and the Windows x64
-package and regression executable now pass on the native host.
-The unified build writes `build/mmap.lib` with the other components.
-See `docs/mmap/README.md` and `tests_aggressive/standard/fixtures/mmap/README.md`.
-
-## Windows GUI helpers
-
-`windows/` is the Windows x64 native layer and now also exports the high-level
-window, event-loop, controls, drawing, dialog and text helpers. Native DLL
-declarations remain in `windows/modules/user32.bg`, `windows/modules/gdi32.bg`,
-`windows/modules/comctl32.bg` and `windows/modules/kernel32.bg`; the GUI
-helpers in `gui_*.bg` consume those declarations through module imports.
-
-The name `guilib` remains reserved for a future cross-platform facade. A native
-Windows smoke test exists at `examples/windows_gui/message_box.bg`. Build and
-verify `windows.lib` on native Windows x64 before distributing it; the WNDPROC
-callback ABI still needs a runtime test.
-## x11gui backend
-
-`x11gui/` implements an Xlib-based GUI backend on Linux AMD64 and corresponds
-to the Windows GUI helpers exported by `windows` on Windows x64. It uses
-`linuxbl/modules/x11_{display,events,draw}.bg` for native ABI declarations;
-`x11gui` itself declares no external functions.
-The backend opens X11 windows, renders basic shapes and text, handles mouse
-clicks and WM_DELETE_WINDOW, and provides blocking or non-blocking event loops.
-It was compiled and tested under Xvfb with Bagron 1.1.4 and the local PIC
-workaround. See `docs/x11gui/README.md` and `tests_aggressive/standard/fixtures/x11gui/`.
-
-`guilib` remains reserved for the future platform-neutral facade. Native
-Wayland support is **not** implemented yet. `linuxbl` and `x11gui` remain independent `.lib` components in the
-`standard` Central group.
-
-## x11gui keyboard support (source update)
-
-`x11gui` now handles X11 KeyPress/KeyRelease through `Window.wait()` and
-`Window.poll()`, exposing keycode, KeySym, modifier masks and the first
-Latin-1 byte of `XLookupString`. The `keyboard.bg` module defines special
-keys and Shift/Ctrl/Mod1 helpers. The existing window, pointer and drawing
-interfaces are preserved.
-
-See `docs/x11gui/README.md` and `tests_aggressive/standard/fixtures/x11gui/README.md`. Tested with
-Bagron 1.1.4 on Linux AMD64 under Xvfb, including two keyboard integration
-tests and the previous graphical regressions. Native Wayland and Unicode text
-input remain future work.
-
-## Math library
-The existing `math` library now includes checked integer arithmetic,
-deterministic uint64 primality, modular arithmetic, statistics, inverse
-trigonometry, geometry, hyperbolic functions, IEEE-754 classification and
-domain-checked wrappers for legacy functions. The existing API was
-preserved; `usqrt` now handles the maximum uint64 boundary safely.
-
-Build with `python scripts/build_math.py`, or build the complete group with
-`python scripts/build_standard.py`. Run the Bagron tests in `tests_aggressive/standard/fixtures/math/`.
-See `docs/math/README.md` for API details, limitations and compatibility.
+The public API, platform contracts and installation instructions for every distributed component are collected in [`docs/README.md`](docs/README.md). Add new public APIs there. Native validation commands are in `tests_aggressive/standard/README.md`.

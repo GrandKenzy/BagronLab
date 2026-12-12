@@ -8,7 +8,27 @@
     "standard": {
       "description": "Bagron standard libraries distributed together and installed as individual .lib files",
       "license": "MIT",
-      "kind": "suite"
+      "kind": "suite",
+      "version": "1.2.0",
+      "file": "standard.bgsuite",
+      "format": "suite",
+      "sha256": "a4a3930bbe2f537b3339d67c8a5edb4f5433060c3bee17be3455d88a97515a04",
+      "size_bytes": 481719,
+      "signature": "sha256:01ebaa00313c8e91aedff0ae47c2480328746efcfddd1764112eb1a64151643c",
+      "components": [
+        "androidlib",
+        "hashlib",
+        "io",
+        "linuxbl",
+        "math",
+        "mem",
+        "mmap",
+        "os",
+        "string",
+        "time",
+        "windows",
+        "x11gui"
+      ]
     }
   }
 }

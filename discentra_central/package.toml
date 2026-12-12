@@ -1,6 +1,6 @@
 [package]
 name = "standard"
-version = "0.1.1"
+version = "1.2.0"
 kind = "suite"
 format = "suite"
 file = "standard.bgsuite"
@@ -9,7 +9,7 @@ license = "MIT"
 
 [author]
 name = "Discentra Community"
-signature = "sha256:e106c1b494d9444132acfd799797e898ffd71c77a6a3db125ae57e54893698bb"
+signature = "sha256:01ebaa00313c8e91aedff0ae47c2480328746efcfddd1764112eb1a64151643c"
 
 [target]
 system = "all"

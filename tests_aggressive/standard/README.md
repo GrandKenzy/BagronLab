@@ -107,3 +107,22 @@ Archive SHA-256 values:
 Windows 1bfad166dd252447d84bab81311bd5c37f32cd74b5cd3940cec53d1a3547d550
 Linux   26b59da7831a73cea256504061e02b6ae5d2c4a9a4c213836dc82059d4bfc101
 ```
+
+## Unified suite validation on 2026-12-12
+
+The closed `package.toml` list rebuilt twelve independent components under
+version 1.2.0 on Windows and Linux. The generated JSON catalog and tracked
+Windows archive agree on version, members, size and SHA-256. The former
+generated Central TOMLs are no longer part of this repository.
+
+| Check | Result |
+| --- | --- |
+| Manifest and catalog quick tests | 3 passed |
+| Windows standard runner | 14 passed, X11 skipped |
+| Linux standard runner | 15 passed, including X11 |
+| Windows platform runner | 4 passed, including Android AArch64 ELF |
+| Linux platform runner | 2 passed; Android NDK and Windows runtime checks skipped |
+
+The source suite is built for each host separately. No Android device runtime
+was exercised. The CI workflow installs an NDK on Linux so its Android ELF
+check runs without that local skip.

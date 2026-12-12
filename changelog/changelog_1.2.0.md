@@ -1,5 +1,11 @@
 # Changelog 1.2.0
 
+## Unified distribution
+
+- All libraries in the `standard` suite share version 1.2.0 and are distributed
+  together from one package declaration. They keep their individual import names.
+- Installation and API guidance now live in one BagronLab library guide.
+
 ## Generic standard output
 
 - `io.print(value)` and `io.println(value)` infer the value's type. They accept
@@ -12,7 +18,7 @@
 - `println` emits one newline even for empty text. Character arrays and buffers
   stop at NUL within their bounds; `write_*` retain their exact byte contracts.
   Unsupported printable types are rejected during compilation.
-- Standard suite 0.1.1 requires the generic inference and type-selection
+- Standard suite 1.2.0 requires the generic inference and type-selection
   features in Bagron 0.1.1 development.
 
 ## Standard library migration
@@ -40,7 +46,7 @@
 
 ## Process arguments
 
-- `windows` and `gnulibrary` now expose the native Bagron process-argument
+- `windows` and `linuxbl` now expose the native Bagron process-argument
   bridge without depending on a C runtime.
 - `io` now exports `arg_count()` and `arg_copy(index, buffer)`. The buffer's
   declared array length is used as the safe copy capacity, and the result
