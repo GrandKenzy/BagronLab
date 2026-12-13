@@ -7,6 +7,9 @@
 **/build/
 !/build/
 !/build/**
+/build/*/
+/build/test-*
+/tests_aggressive/installation_0_1_0/
 **/__pycache__/
 *.py[cod]
 *.exe
