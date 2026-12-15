@@ -23,6 +23,14 @@
 
 ## Standard libraries
 
+`sync/main.bg` es la fuente de la `sync.lib` que distribuye el instalador de
+Bagron en `libs/`; su versión fijada se empaqueta de forma reproducible en
+`Bagron/resources/standard/sync.lib`. Usa `library atomics` para la capacidad
+mínima del core y expone la API con declaraciones `@atomic_*`. No está en la
+lista cerrada de componentes de Central `standard`: su actualización sigue
+la instalación del compilador. Una `ulibs/sync.lib` del usuario sustituye el
+nombre sin modificar la copia estándar.
+
 `scripts/build_standard.py` orders components by dependencies in every target
 branch, builds against isolated packages and publishes only after the full
 suite is valid. `tests_aggressive/standard` owns the native fixtures and runner;

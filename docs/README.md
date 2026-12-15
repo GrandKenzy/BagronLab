@@ -2,6 +2,16 @@
 
 Todas las bibliotecas distribuidas por BagronLab comparten la versión declarada en `discentra_central/package.toml`. Este documento reúne instalación, contratos y APIs en un solo lugar.
 
+## sync
+
+`sync/main.bg` define la biblioteca `sync` que acompaña al compilador. La
+instalación coloca `sync.lib` en `BAGRON_ROOT/libs/` y la actualiza junto a
+Bagron. `library sync as Sync` permite operaciones atómicas como
+`Sync.load(cell)` y `Sync.fetch_add(cell, 1)`. Una copia con el mismo nombre en
+`BAGRON_ROOT/ulibs/` sustituye por completo su API, sin borrar la estándar.
+Para una propuesta propia, usa `library atomics` y parámetros prestados
+`atomic T`; el core no impone un planificador ni una sintaxis async.
+
 ## standard
 
 `standard` es el nombre semántico del grupo de distribución de BagronLab en
