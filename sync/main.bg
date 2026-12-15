@@ -1,0 +1,78 @@
+library atomics as Atomics
+
+public enum MemoryOrder uint8:
+    Relaxed = 0,
+    Acquire = 1,
+    Release = 2,
+    AcqRel = 3,
+    SeqCst = 4,
+
+@atomic_load
+public func load() void:
+    ; EN : Atomically reads an integer place with an optional memory order.
+    ;
+    ; ES : Lee atómicamente un lugar entero con orden de memoria opcional.
+    pass
+
+@atomic_store
+public func store() void:
+    ; EN : Atomically writes an integer place with an optional memory order.
+    ;
+    ; ES : Escribe atómicamente un lugar entero con orden de memoria opcional.
+    pass
+
+@atomic_exchange
+public func exchange() void:
+    ; EN : Replaces an atomic integer and returns its previous value.
+    ;
+    ; ES : Sustituye un entero atómico y devuelve el valor anterior.
+    pass
+
+@atomic_fetch_add
+public func fetch_add() void:
+    ; EN : Adds to an atomic integer and returns its previous value.
+    ;
+    ; ES : Suma a un entero atómico y devuelve el valor anterior.
+    pass
+
+@atomic_fetch_sub
+public func fetch_sub() void:
+    ; EN : Subtracts from an atomic integer and returns its previous value.
+    ;
+    ; ES : Resta a un entero atómico y devuelve el valor anterior.
+    pass
+
+@atomic_fetch_and
+public func fetch_and() void:
+    ; EN : Applies bitwise AND and returns the previous atomic value.
+    ;
+    ; ES : Aplica AND de bits y devuelve el valor atómico anterior.
+    pass
+
+@atomic_fetch_or
+public func fetch_or() void:
+    ; EN : Applies bitwise OR and returns the previous atomic value.
+    ;
+    ; ES : Aplica OR de bits y devuelve el valor atómico anterior.
+    pass
+
+@atomic_fetch_xor
+public func fetch_xor() void:
+    ; EN : Applies bitwise XOR and returns the previous atomic value.
+    ;
+    ; ES : Aplica XOR de bits y devuelve el valor atómico anterior.
+    pass
+
+@atomic_compare_exchange
+public func compare_exchange() void:
+    ; EN : Compares and exchanges an atomic integer with optional memory orders.
+    ;
+    ; ES : Compara e intercambia un entero atómico con órdenes opcionales.
+    pass
+
+@atomic_fence
+public func fence() void:
+    ; EN : Establishes an atomic memory fence with an optional order.
+    ;
+    ; ES : Establece una barrera de memoria atómica con orden opcional.
+    pass
